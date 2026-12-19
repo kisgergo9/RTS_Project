@@ -86,6 +86,48 @@ public sealed class WorldGenerationAcceptanceTests
     }
 
     [Test]
+    public void RecommendedSettings_ProducePlayableWorldsForEveryPlayerCount()
+    {
+        const int seedsPerPlayerCount = 30;
+
+        WorldSizingRules rules = _generator.Rules;
+        List<string> problems = new List<string>();
+
+        for (int players = rules.MinPlayerCount; players <= rules.MaxPlayerCount; players++)
+        {
+            int size = rules.GetRecommendedWorldSize(players);
+            int yellow = rules.GetRecommendedYellowBaseCount(players, size);
+            int obstacles = rules.GetRecommendedObstacleCount(size);
+            int[] playerIds = new int[players];
+
+            for (int i = 0; i < players; i++)
+                playerIds[i] = i + 1;
+
+            for (int seed = 0; seed < seedsPerPlayerCount; seed++)
+            {
+                WorldGenerationResult result = _generator.Generate(
+                    new WorldGenerationRequest(playerIds, size, yellow, obstacles, 20000 + seed));
+
+                string context = $"játékosok={players}, méret={size}, sárga={yellow}, " +
+                                 $"akadályok={obstacles}, seed={20000 + seed}";
+
+                if (!result.Success)
+                {
+                    problems.Add($"{context}: sikertelen generálás: {result.ErrorMessage}");
+                    continue;
+                }
+
+                CheckLayout(result.Layout, context, problems);
+            }
+
+            if (problems.Count > 20)
+                break;
+        }
+
+        Assert.IsEmpty(problems, string.Join("\n", problems));
+    }
+
+    [Test]
     public void LargestWorld_GenerationTimeIsAcceptable()
     {
         const int runs = 50;

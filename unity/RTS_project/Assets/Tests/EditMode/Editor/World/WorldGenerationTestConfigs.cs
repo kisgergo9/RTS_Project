@@ -44,6 +44,8 @@ internal static class WorldGenerationTestConfigs
         TerrainGenerationConfig terrain = null,
         float obstaclesPer10000Area = 0f,
         YellowDefenderConfig defenders = null,
+        int recommendedWorldSizeAtMinPlayers = 0,
+        int recommendedObstacleCountAtMinPlayers = 0,
         float yellowStrengthJitter = 0.2f,
         int minYellowTurretCount = 2,
         int maxYellowTurretCount = 12)
@@ -69,6 +71,8 @@ internal static class WorldGenerationTestConfigs
             terrain,
             obstaclesPer10000Area,
             defenders,
+            recommendedWorldSizeAtMinPlayers,
+            recommendedObstacleCountAtMinPlayers,
             yellowStrengthJitter,
             minYellowTurretCount,
             maxYellowTurretCount);

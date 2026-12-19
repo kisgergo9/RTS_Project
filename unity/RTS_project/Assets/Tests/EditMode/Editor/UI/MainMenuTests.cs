@@ -70,13 +70,19 @@ public sealed class MainMenuTests
     }
 
     [Test]
-    public void Join_ShowsLobbyNotAvailableMessage()
+    public void JoinScene_IsInBuildSettings()
     {
-        MainMenuController controller = CreateMenu(out TMP_Text statusText);
+        MainMenuController controller = CreateMenu(out _);
+        bool found = false;
 
-        controller.OnJoinClicked();
+        foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)
+        {
+            if (scene.enabled && Path.GetFileNameWithoutExtension(scene.path) == controller.JoinSceneName)
+                found = true;
+        }
 
-        Assert.AreEqual("A lobby még nem elérhető.", statusText.text);
+        Assert.AreEqual("MatchJoin", controller.JoinSceneName);
+        Assert.IsTrue(found, $"A Join-jelenet ({controller.JoinSceneName}) nincs a Build Settings jelenetlistájában.");
     }
 
     [Test]
@@ -85,7 +91,10 @@ public sealed class MainMenuTests
         MainMenuController controller = CreateMenu(out TMP_Text statusText);
         statusText.text = "régi szöveg";
 
-        controller.SendMessage("Awake");
+        // Szerkesztő módban az Awake-et közvetlenül kell hívni.
+        typeof(MainMenuController)
+            .GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+            .Invoke(controller, null);
 
         Assert.AreEqual(string.Empty, statusText.text);
     }
