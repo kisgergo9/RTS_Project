@@ -243,7 +243,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: efa4ea0503ee9c54686909b5f4551ece, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  unitType: 0
+  definition: {fileID: 11400000, guid: c27b80b87d8b76f449988173381ba7f9, type: 2}
+  ownerPlayerId: 0
 --- !u!61 &3893646626734813467
 BoxCollider2D:
   m_ObjectHideFlags: 0

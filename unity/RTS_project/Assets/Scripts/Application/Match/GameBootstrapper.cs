@@ -113,28 +113,28 @@ public sealed class GameBootstrapper : MonoBehaviour
     internal void RegisterUnit(UnitGroupMember unit)
     {
         if (unit == null)
-            throw new ArgumentNullException(nameof(unit));
+            throw new System.ArgumentNullException(nameof(unit));
 
         if (State == null || _unitIdAllocator == null)
-            throw new InvalidOperationException(
+            throw new System.InvalidOperationException(
                 "A GameBootstrapper még nincs inicializálva.");
 
         if (unit.IsInitialized)
             return;
+
+        if (unit.Definition == null)
+            throw new System.InvalidOperationException(
+                $"A(z) {unit.name} egységhez nincs GameObjectDefinition rendelve.");
 
         int unitId = _unitIdAllocator.Allocate();
 
         UnitState unitState = new UnitState(
             unitId,
             unit.OwnerPlayerId,
-            unit.Type);
+            unit.Type
+        );
 
         State.RegisterUnit(unitState);
-
         unit.Initialize(unitId);
-
-        Debug.Log(
-            $"Egység regisztrálva: ID={unitId}, " +
-            $"Type={unit.Type}, Owner={unit.OwnerPlayerId}");
     }
 }

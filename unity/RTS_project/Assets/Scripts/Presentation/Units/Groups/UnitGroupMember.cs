@@ -2,63 +2,60 @@ using UnityEngine;
 
 public sealed class UnitGroupMember : MonoBehaviour
 {
-    [Header("Unit Configuration")]
+    [Header("Configuration")]
+    [SerializeField] private GameObjectDefinition definition;
 
-    [SerializeField]
-    private UnitType unitType = UnitType.Ground;
+    [Header("Ownership")]
+    [SerializeField] private int ownerPlayerId;
 
-    [SerializeField]
-    private int ownerPlayerId;
-
-    public UnitType Type => unitType;
+    public GameObjectDefinition Definition => definition;
+    public UnitType Type => definition != null ? definition.UnitType : default;
     public int OwnerPlayerId => ownerPlayerId;
 
     public int UnitId { get; private set; }
-
     public bool IsInitialized { get; private set; }
-
     public UnitGroup Group { get; private set; }
-
     public int FormationSlot { get; private set; }
 
     private void Start()
     {
-        // Ha még nincs inicializálva, akkor runtime példány.
         if (!IsInitialized)
         {
             if (GameObjectRegistrar.Instance == null)
             {
-                Debug.LogError(
-                    "Nem található GameObjectRegistrar. " +
-                    "Az egység nem regisztrálható.",
-                    this);
-
+                Debug.LogError("Nem található GameObjectRegistrar a jelenetben.", this);
                 return;
             }
 
             GameObjectRegistrar.Instance.RegisterUnit(this);
         }
 
-        // A regisztráció után létrehozzuk az egység kezdeti csoportját.
         Register();
     }
 
     public void Initialize(int unitId)
     {
         if (IsInitialized)
-        {
-            Debug.LogError(
-                $"Az egység már inicializálva van: {gameObject.name}",
-                this);
-            return;
-        }
+            throw new System.InvalidOperationException(
+                "Az egység már inicializálva van.");
 
         if (unitId <= 0)
+            throw new System.ArgumentOutOfRangeException(nameof(unitId));
+
+        if (definition == null)
+            throw new System.InvalidOperationException(
+                $"A(z) {name} egységhez nincs GameObjectDefinition rendelve.");
+
+        if (definition.HasMovementDefinition)
         {
-            Debug.LogError(
-                $"Érvénytelen UnitId: {unitId}",
-                this);
-            return;
+            UnitMovement movement = GetComponent<UnitMovement>();
+
+            if (movement == null)
+                throw new System.InvalidOperationException(
+                    $"A(z) {name} objektum rendelkezik MovementDefinitionnel, " +
+                    "de nincs rajta UnitMovement komponens.");
+
+            movement.Initialize(definition.Movement);
         }
 
         UnitId = unitId;
@@ -70,19 +67,9 @@ public sealed class UnitGroupMember : MonoBehaviour
         if (Group != null)
             return;
 
-        if (!IsInitialized)
-        {
-            Debug.LogError(
-                $"Az egység még nincs inicializálva: {gameObject.name}",
-                this);
-            return;
-        }
-
         if (UnitGroupManager.Instance == null)
         {
-            Debug.LogError(
-                $"Nem található UnitGroupManager: {gameObject.name}",
-                this);
+            Debug.LogError("Nem található UnitGroupManager a jelenetben.", this);
             return;
         }
 
@@ -92,7 +79,7 @@ public sealed class UnitGroupMember : MonoBehaviour
     public void SetGroup(UnitGroup group, int formationSlot)
     {
         Group = group;
-        FormationSlot = group != null ? formationSlot : 0;
+        FormationSlot = formationSlot;
     }
 
     public void SetGroup(UnitGroup group)

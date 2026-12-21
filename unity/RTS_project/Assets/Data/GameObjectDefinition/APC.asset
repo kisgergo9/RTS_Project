@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: APC
   m_EditorClassIdentifier: 
   id: apc
-  displayName: 
+  displayName: APC
   unitType: 1
   fightDefinition: {fileID: 11400000, guid: 56137c6040854374cba2dbcf2b60495c, type: 2}
   movementDefinition: {fileID: 11400000, guid: 44bd40f44deec49469aeadd43c39bc95, type: 2}
