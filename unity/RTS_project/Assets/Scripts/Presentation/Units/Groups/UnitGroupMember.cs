@@ -12,6 +12,8 @@ public sealed class UnitGroupMember : MonoBehaviour
     public UnitType Type => definition != null ? definition.UnitType : default;
     public int OwnerPlayerId => ownerPlayerId;
 
+    private BaseOwnerType baseOwnerType;
+
     public int UnitId { get; private set; }
     public bool IsInitialized { get; private set; }
     public UnitGroup Group { get; private set; }
@@ -85,6 +87,12 @@ public sealed class UnitGroupMember : MonoBehaviour
     public void SetGroup(UnitGroup group)
     {
         SetGroup(group, 0);
+    }
+
+    public void SetOwner(BaseOwnerType baseOwnerType, int ownerPlayerId)
+    {
+        this.baseOwnerType = baseOwnerType;
+        this.ownerPlayerId = ownerPlayerId;
     }
 
     private void OnDestroy()
