@@ -18,7 +18,7 @@ GameObject:
   - component: {fileID: 1200474280777343632}
   - component: {fileID: 4315655065632874734}
   m_Layer: 0
-  m_Name: BigTank_Unit
+  m_Name: Howitzer_Unit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -195,7 +195,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: efa4ea0503ee9c54686909b5f4551ece, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  unitType: 0
+  definition: {fileID: 11400000, guid: 3ba72054c374ebb4a8c079f04949cb38, type: 2}
+  ownerPlayerId: 0
 --- !u!114 &1839516554836507161
 MonoBehaviour:
   m_ObjectHideFlags: 0

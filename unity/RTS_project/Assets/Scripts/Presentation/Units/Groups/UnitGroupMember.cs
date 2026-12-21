@@ -2,69 +2,62 @@ using UnityEngine;
 
 public sealed class UnitGroupMember : MonoBehaviour
 {
-    [Header("Unit Configuration")]
+    [Header("Configuration")]
+    [SerializeField] private GameObjectDefinition definition;
 
-    [SerializeField]
-    private UnitType unitType = UnitType.Ground;
+    [Header("Ownership")]
+    [SerializeField] private int ownerPlayerId;
 
-    [SerializeField]
-    private int ownerPlayerId;
-
-    [Tooltip("Játékos vagy a semleges sárga frakció egysége.")]
-    [SerializeField]
-    private BaseOwnerType ownerType = BaseOwnerType.Player;
-
-    public UnitType Type => unitType;
+    public GameObjectDefinition Definition => definition;
+    public UnitType Type => definition != null ? definition.UnitType : default;
     public int OwnerPlayerId => ownerPlayerId;
-    public BaseOwnerType OwnerType => ownerType;
+
+    private BaseOwnerType baseOwnerType;
 
     public int UnitId { get; private set; }
-
     public bool IsInitialized { get; private set; }
-
     public UnitGroup Group { get; private set; }
-
     public int FormationSlot { get; private set; }
 
     private void Start()
     {
-        Register();
-    }
-
-    /// <summary>
-    /// A tulajdonos beállítása futás közben létrehozott egységnél (pl. sárga
-    /// védõegység). Csak az Initialize elõtt hívható.
-    /// </summary>
-    public void SetOwner(BaseOwnerType type, int playerId)
-    {
-        if (IsInitialized)
+        if (!IsInitialized)
         {
-            Debug.LogError(
-                $"Inicializált egység tulajdonosa nem módosítható: {gameObject.name}",
-                this);
-            return;
+            if (GameObjectRegistrar.Instance == null)
+            {
+                Debug.LogError("Nem található GameObjectRegistrar a jelenetben.", this);
+                return;
+            }
+
+            GameObjectRegistrar.Instance.RegisterUnit(this);
         }
 
-        ownerType = type;
-        ownerPlayerId = type == BaseOwnerType.Player ? playerId : 0;
+        Register();
     }
 
     public void Initialize(int unitId)
     {
         if (IsInitialized)
-        {
-            Debug.LogError(
-                $"Az egység már inicializálva van: {gameObject.name}",
-                this);
-            return;
-        }
+            throw new System.InvalidOperationException(
+                "Az egység már inicializálva van.");
 
         if (unitId <= 0)
+            throw new System.ArgumentOutOfRangeException(nameof(unitId));
+
+        if (definition == null)
+            throw new System.InvalidOperationException(
+                $"A(z) {name} egységhez nincs GameObjectDefinition rendelve.");
+
+        if (definition.HasMovementDefinition)
         {
-            Debug.LogError(
-                $"Érvénytelen UnitId: {unitId}",
-                this);
-            return;
+            UnitMovement movement = GetComponent<UnitMovement>();
+
+            if (movement == null)
+                throw new System.InvalidOperationException(
+                    $"A(z) {name} objektum rendelkezik MovementDefinitionnel, " +
+                    "de nincs rajta UnitMovement komponens.");
+
+            movement.Initialize(definition.Movement);
         }
 
         UnitId = unitId;
@@ -76,19 +69,9 @@ public sealed class UnitGroupMember : MonoBehaviour
         if (Group != null)
             return;
 
-        if (!IsInitialized)
-        {
-            Debug.LogError(
-                $"Az egység még nincs inicializálva: {gameObject.name}",
-                this);
-            return;
-        }
-
         if (UnitGroupManager.Instance == null)
         {
-            Debug.LogError(
-                $"Nem található UnitGroupManager: {gameObject.name}",
-                this);
+            Debug.LogError("Nem található UnitGroupManager a jelenetben.", this);
             return;
         }
 
@@ -98,12 +81,18 @@ public sealed class UnitGroupMember : MonoBehaviour
     public void SetGroup(UnitGroup group, int formationSlot)
     {
         Group = group;
-        FormationSlot = group != null ? formationSlot : 0;
+        FormationSlot = formationSlot;
     }
 
     public void SetGroup(UnitGroup group)
     {
         SetGroup(group, 0);
+    }
+
+    public void SetOwner(BaseOwnerType baseOwnerType, int ownerPlayerId)
+    {
+        this.baseOwnerType = baseOwnerType;
+        this.ownerPlayerId = ownerPlayerId;
     }
 
     private void OnDestroy()

@@ -223,6 +223,19 @@ public sealed class UnitMovement : MonoBehaviour
             _directionalRenderer.CurrentAngle);
     }
 
+    public void Initialize(MovementDefinition definition)
+    {
+        if (definition == null)
+            throw new System.ArgumentNullException(nameof(definition));
+
+        moveSpeed = definition.MoveSpeed;
+
+        if (_directionalRenderer == null)
+            _directionalRenderer = GetComponent<DirectionalSpriteRenderer>();
+
+        _directionalRenderer.Initialize();
+        _directionalRenderer.TurnSpeed = definition.TurnSpeed;
+    }
     private void Update()
     {
         if (_state == MovementState.Idle)
