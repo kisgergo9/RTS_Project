@@ -68,6 +68,8 @@ public sealed class DirectionalSpriteRenderer : MonoBehaviour
         SetAngle(referenceAngle);
     }
 
+
+
     private void Update()
     {
         if (!_initialized)
