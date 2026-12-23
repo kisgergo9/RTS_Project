@@ -1,0 +1,54 @@
+﻿﻿using System;
+using UnityEngine;
+
+[CreateAssetMenu(
+    fileName = "NewBaseDefinition",
+    menuName = "Game/Configuration/Base Definition")]
+public sealed class BaseDefinition : ScriptableObject
+{
+    [Header("Turrets")]
+    [Tooltip("A torony harci adatai az egységadatokból.")]
+    [SerializeField] private GameObjectDefinition turret;
+
+    [Min(0)]
+    [SerializeField] private int startingTurretCount = 2;
+
+    [Header("Buildings")]
+    [SerializeField] private int startingLevelPlayer = 1;
+    [SerializeField] private int startingLevelOther = 0;
+
+    [Tooltip("Sorrend: szén, acél, olaj, beton (az index adja a nyersanyagot).")]
+    [SerializeField] private BuildingSettings[] buildings = new BuildingSettings[4];
+
+    public GameObjectDefinition Turret => turret;
+    public int StartingTurretCount => startingTurretCount;
+    public int StartingLevelPlayer => startingLevelPlayer;
+    public int StartingLevelOther => startingLevelOther;
+    public BuildingSettings[] Buildings => buildings;
+
+#if UNITY_EDITOR
+    private void OnValidate()
+    {
+        for (int i = 0; i < buildings.Length; i++)
+        {
+            if (buildings[i] != null)
+            {
+                buildings[i].name = $"{BaseData.GetResource(i)}Building";
+            }
+        }
+    }
+#endif
+}
+
+[Serializable]
+public class BuildingSettings
+{
+    [HideInInspector] public string name;
+
+    public const int LevelCount = 10;
+
+    public int[] productionAmountByLevel = new int[LevelCount];
+    public int[] productionTimeByLevel = new int[LevelCount];
+    public int[] upgradeCostConcreteByLevel = new int[LevelCount];
+    public int[] upgradeTimeByLevel = new int[LevelCount];
+}

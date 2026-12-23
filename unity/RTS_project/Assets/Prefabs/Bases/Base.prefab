@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 6292549634555265861}
   - component: {fileID: 3486269224512621635}
   - component: {fileID: 5284034899094908318}
+  - component: {fileID: 4779863357186450969}
   m_Layer: 0
   m_Name: Turret_2
   m_TagString: Untagged
@@ -237,6 +238,19 @@ CapsuleCollider2D:
   m_Offset: {x: -6.2561867e-10, y: -0.00524807}
   m_Size: {x: 12, y: 6}
   m_Direction: 1
+--- !u!114 &4779863357186450969
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 344612627242746551}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2c81eca5b434ea408206dc98306d006, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  explosionPrefab: {fileID: 3611432626289148529, guid: a4335bc177d22554b9a93f631d2a5d89, type: 3}
 --- !u!1 &738571057946380420
 GameObject:
   m_ObjectHideFlags: 0
@@ -655,6 +669,7 @@ GameObject:
   - component: {fileID: 8145164752299318925}
   - component: {fileID: 7123835595909860184}
   - component: {fileID: 4562156731338710799}
+  - component: {fileID: 4529256175014288939}
   m_Layer: 0
   m_Name: Turret_8
   m_TagString: Untagged
@@ -879,6 +894,19 @@ CapsuleCollider2D:
   m_Offset: {x: -6.2561867e-10, y: -0.00524807}
   m_Size: {x: 12, y: 6}
   m_Direction: 1
+--- !u!114 &4529256175014288939
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1707023089857431852}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2c81eca5b434ea408206dc98306d006, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  explosionPrefab: {fileID: 3611432626289148529, guid: a4335bc177d22554b9a93f631d2a5d89, type: 3}
 --- !u!1 &1772739299633036924
 GameObject:
   m_ObjectHideFlags: 0
@@ -1712,6 +1740,7 @@ GameObject:
   - component: {fileID: 4085863894764502883}
   - component: {fileID: 6504487634134932396}
   - component: {fileID: 3225157315221823117}
+  - component: {fileID: 4589765403593367735}
   m_Layer: 0
   m_Name: Turret_9
   m_TagString: Untagged
@@ -1936,6 +1965,19 @@ CapsuleCollider2D:
   m_Offset: {x: -6.2561867e-10, y: -0.00524807}
   m_Size: {x: 12, y: 6}
   m_Direction: 1
+--- !u!114 &4589765403593367735
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3336896779415522178}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2c81eca5b434ea408206dc98306d006, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  explosionPrefab: {fileID: 3611432626289148529, guid: a4335bc177d22554b9a93f631d2a5d89, type: 3}
 --- !u!1 &3421835726572161630
 GameObject:
   m_ObjectHideFlags: 0
@@ -2060,6 +2102,7 @@ GameObject:
   - component: {fileID: 8681210636739780485}
   - component: {fileID: 6523880025639312220}
   - component: {fileID: 8757306785740196584}
+  - component: {fileID: 3456224994819172923}
   m_Layer: 0
   m_Name: Turret_3
   m_TagString: Untagged
@@ -2284,6 +2327,19 @@ CapsuleCollider2D:
   m_Offset: {x: -6.2561867e-10, y: -0.00524807}
   m_Size: {x: 12, y: 6}
   m_Direction: 1
+--- !u!114 &3456224994819172923
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3777988786580571499}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2c81eca5b434ea408206dc98306d006, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  explosionPrefab: {fileID: 3611432626289148529, guid: a4335bc177d22554b9a93f631d2a5d89, type: 3}
 --- !u!1 &3783127809082675436
 GameObject:
   m_ObjectHideFlags: 0
@@ -2615,6 +2671,7 @@ GameObject:
   - component: {fileID: 7065072170936147307}
   - component: {fileID: 7206939573108238046}
   - component: {fileID: 2062855637027532952}
+  - component: {fileID: 3751899335754453321}
   m_Layer: 0
   m_Name: Turret_7
   m_TagString: Untagged
@@ -2839,6 +2896,19 @@ CapsuleCollider2D:
   m_Offset: {x: -6.2561867e-10, y: -0.00524807}
   m_Size: {x: 12, y: 6}
   m_Direction: 1
+--- !u!114 &3751899335754453321
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4546817636430192017}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2c81eca5b434ea408206dc98306d006, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  explosionPrefab: {fileID: 3611432626289148529, guid: a4335bc177d22554b9a93f631d2a5d89, type: 3}
 --- !u!1 &4629135904898040925
 GameObject:
   m_ObjectHideFlags: 0
@@ -3306,6 +3376,7 @@ GameObject:
   - component: {fileID: 1572012784893393014}
   - component: {fileID: 80661557238546367}
   - component: {fileID: 8456872978419394370}
+  - component: {fileID: 4709099526356128461}
   m_Layer: 0
   m_Name: Turret_4
   m_TagString: Untagged
@@ -3530,6 +3601,19 @@ CapsuleCollider2D:
   m_Offset: {x: -6.2561867e-10, y: -0.00524807}
   m_Size: {x: 12, y: 6}
   m_Direction: 1
+--- !u!114 &4709099526356128461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5433749752298662851}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2c81eca5b434ea408206dc98306d006, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  explosionPrefab: {fileID: 3611432626289148529, guid: a4335bc177d22554b9a93f631d2a5d89, type: 3}
 --- !u!1 &5457348041708505335
 GameObject:
   m_ObjectHideFlags: 0
@@ -3576,6 +3660,7 @@ GameObject:
   - component: {fileID: 6111079846427588480}
   - component: {fileID: 8950062709233746309}
   - component: {fileID: 8181182679892503129}
+  - component: {fileID: 3597781186369307734}
   m_Layer: 0
   m_Name: Turret_12
   m_TagString: Untagged
@@ -3800,6 +3885,19 @@ CapsuleCollider2D:
   m_Offset: {x: -6.2561867e-10, y: -0.00524807}
   m_Size: {x: 12, y: 6}
   m_Direction: 1
+--- !u!114 &3597781186369307734
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6192605366154781733}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2c81eca5b434ea408206dc98306d006, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  explosionPrefab: {fileID: 3611432626289148529, guid: a4335bc177d22554b9a93f631d2a5d89, type: 3}
 --- !u!1 &6355605184219137157
 GameObject:
   m_ObjectHideFlags: 0
@@ -3813,6 +3911,7 @@ GameObject:
   - component: {fileID: 37319542717909169}
   - component: {fileID: 4568688138156681905}
   - component: {fileID: 7338994068278665377}
+  - component: {fileID: 6401450122643106283}
   m_Layer: 0
   m_Name: Turret_5
   m_TagString: Untagged
@@ -4037,6 +4136,19 @@ CapsuleCollider2D:
   m_Offset: {x: -6.2561867e-10, y: -0.00524807}
   m_Size: {x: 12, y: 6}
   m_Direction: 1
+--- !u!114 &6401450122643106283
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6355605184219137157}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2c81eca5b434ea408206dc98306d006, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  explosionPrefab: {fileID: 3611432626289148529, guid: a4335bc177d22554b9a93f631d2a5d89, type: 3}
 --- !u!1 &6422270003329016810
 GameObject:
   m_ObjectHideFlags: 0
@@ -4050,6 +4162,7 @@ GameObject:
   - component: {fileID: 7591467688968145796}
   - component: {fileID: 4931573010557659794}
   - component: {fileID: 3001823103500340648}
+  - component: {fileID: 4936044622243499283}
   m_Layer: 0
   m_Name: Turret_10
   m_TagString: Untagged
@@ -4274,6 +4387,19 @@ CapsuleCollider2D:
   m_Offset: {x: -6.2561867e-10, y: -0.00524807}
   m_Size: {x: 12, y: 6}
   m_Direction: 1
+--- !u!114 &4936044622243499283
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6422270003329016810}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2c81eca5b434ea408206dc98306d006, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  explosionPrefab: {fileID: 3611432626289148529, guid: a4335bc177d22554b9a93f631d2a5d89, type: 3}
 --- !u!1 &6462035531170478230
 GameObject:
   m_ObjectHideFlags: 0
@@ -4759,6 +4885,7 @@ GameObject:
   - component: {fileID: 8878619471703586112}
   - component: {fileID: 6205162903393741570}
   - component: {fileID: 8936285304231579814}
+  - component: {fileID: 8519189020234699126}
   m_Layer: 0
   m_Name: Turret_1
   m_TagString: Untagged
@@ -4983,6 +5110,19 @@ CapsuleCollider2D:
   m_Offset: {x: -6.2561867e-10, y: -0.00524807}
   m_Size: {x: 12, y: 6}
   m_Direction: 1
+--- !u!114 &8519189020234699126
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7777248385517556782}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2c81eca5b434ea408206dc98306d006, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  explosionPrefab: {fileID: 3611432626289148529, guid: a4335bc177d22554b9a93f631d2a5d89, type: 3}
 --- !u!1 &7854785464082921332
 GameObject:
   m_ObjectHideFlags: 0
@@ -5432,6 +5572,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   startingConcrete: 100000
+  testDamage: 40
 --- !u!114 &7632838429966301062
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5447,42 +5588,25 @@ MonoBehaviour:
   baseId: 1
   startingOwnerType: 1
   startingPlayerId: 0
-  settings:
-    startingTurretCount: 2
-    levelsLostOnDestruction: 1
-    startingLevelPlayer: 1
-    startingLevelOther: 0
-    turret:
-      maxHealth: 100
-      damage: 10
-      fireCooldown: 1
-      buildCostSteel: 50
-    buildings:
-    - name: CoalBuilding
-      productionAmountByLevel: 0000000064000000c80000002c01000090010000f401000058020000bc02000020030000e8030000
-      productionTimeByLevel: 00000000060000000600000006000000060000000600000006000000060000000600000006000000
-      upgradeCostConcreteByLevel: 0000000064000000c80000002c01000090010000f401000058020000bc0200002003000084030000
-      upgradeTimeByLevel: 00000000010000000100000001000000010000000100000001000000010000000100000001000000
-    - name: SteelBuilding
-      productionAmountByLevel: 0000000064000000c80000002c01000090010000f401000058020000bc02000020030000e8030000
-      productionTimeByLevel: 00000000060000000600000006000000060000000600000006000000060000000600000006000000
-      upgradeCostConcreteByLevel: 0000000064000000c80000002c01000090010000f401000058020000bc0200002003000084030000
-      upgradeTimeByLevel: 00000000010000000100000001000000010000000100000001000000010000000100000001000000
-    - name: OilBuilding
-      productionAmountByLevel: 0000000064000000c80000002c01000090010000f401000058020000bc02000020030000e8030000
-      productionTimeByLevel: 00000000060000000600000006000000060000000600000006000000060000000600000006000000
-      upgradeCostConcreteByLevel: 0000000064000000c80000002c01000090010000f401000058020000bc0200002003000084030000
-      upgradeTimeByLevel: 00000000010000000100000001000000010000000100000001000000010000000100000001000000
-    - name: ConcreteBuilding
-      productionAmountByLevel: 0000000064000000c80000002c01000090010000f401000058020000bc02000020030000e8030000
-      productionTimeByLevel: 00000000060000000600000006000000060000000600000006000000060000000600000006000000
-      upgradeCostConcreteByLevel: 0000000064000000c80000002c01000090010000f401000058020000bc0200002003000084030000
-      upgradeTimeByLevel: 00000000010000000100000001000000010000000100000001000000010000000100000001000000
+  definition: {fileID: 11400000, guid: 7f0ea90ec72e82b4faad5e9bae349fcc, type: 2}
   buildingViews:
   - {fileID: 1586168463789391401}
   - {fileID: 2325654205495337317}
   - {fileID: 6711549266934066500}
   - {fileID: 374053972912227242}
+  turretViews:
+  - {fileID: 8519189020234699126}
+  - {fileID: 4779863357186450969}
+  - {fileID: 3456224994819172923}
+  - {fileID: 4709099526356128461}
+  - {fileID: 6401450122643106283}
+  - {fileID: 5649358465887158828}
+  - {fileID: 3751899335754453321}
+  - {fileID: 4529256175014288939}
+  - {fileID: 4589765403593367735}
+  - {fileID: 4936044622243499283}
+  - {fileID: 3434771917976409414}
+  - {fileID: 3597781186369307734}
 --- !u!114 &4523006571104017657
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5501,7 +5625,6 @@ MonoBehaviour:
   ownFlagState: FlagClothAnim
   enemyFlagState: FlagClothEnemy
   yellowFlagState: FlagClothYellow
-  localPlayerId: 1
 --- !u!1 &8332189131486892460
 GameObject:
   m_ObjectHideFlags: 0
@@ -5875,6 +5998,7 @@ GameObject:
   - component: {fileID: 7830565562563370098}
   - component: {fileID: 5015894829063724584}
   - component: {fileID: 2590953023762545287}
+  - component: {fileID: 5649358465887158828}
   m_Layer: 0
   m_Name: Turret_6
   m_TagString: Untagged
@@ -6099,6 +6223,19 @@ CapsuleCollider2D:
   m_Offset: {x: -6.2561867e-10, y: -0.00524807}
   m_Size: {x: 12, y: 6}
   m_Direction: 1
+--- !u!114 &5649358465887158828
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8669824191289089169}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2c81eca5b434ea408206dc98306d006, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  explosionPrefab: {fileID: 3611432626289148529, guid: a4335bc177d22554b9a93f631d2a5d89, type: 3}
 --- !u!1 &9055941291776069573
 GameObject:
   m_ObjectHideFlags: 0
@@ -6112,6 +6249,7 @@ GameObject:
   - component: {fileID: 6791847668499609622}
   - component: {fileID: 2583510944102455825}
   - component: {fileID: 7978013920159664841}
+  - component: {fileID: 3434771917976409414}
   m_Layer: 0
   m_Name: Turret_11
   m_TagString: Untagged
@@ -6336,6 +6474,19 @@ CapsuleCollider2D:
   m_Offset: {x: -6.2561867e-10, y: -0.00524807}
   m_Size: {x: 12, y: 6}
   m_Direction: 1
+--- !u!114 &3434771917976409414
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9055941291776069573}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2c81eca5b434ea408206dc98306d006, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  explosionPrefab: {fileID: 3611432626289148529, guid: a4335bc177d22554b9a93f631d2a5d89, type: 3}
 --- !u!1 &9118975427371273318
 GameObject:
   m_ObjectHideFlags: 0

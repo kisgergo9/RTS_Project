@@ -48,9 +48,10 @@ public class BaseData
 {
     private int baseId;
     private BaseOwner owner;
-    private BaseSettings settings;
+    private BaseDefinition definition;
 
     private int[] levels;
+    private TurretData[] turrets;
 
     private int producingIndex = -1;
     private float productionTimeLeft;
@@ -74,6 +75,11 @@ public class BaseData
     public int BuildingCount
     {
         get { return levels.Length; }
+    }
+
+    public int TurretCount
+    {
+        get { return turrets.Length; }
     }
 
     public int ProducingIndex
@@ -106,36 +112,48 @@ public class BaseData
         get { return GetProgress(upgradeTimeLeft, upgradeTimeTotal); }
     }
 
-    public BaseData(int baseId, BaseOwner owner, BaseSettings settings)
+    public BaseData(int baseId, BaseOwner owner, BaseDefinition definition, int turretSlotCount, int startingTurretCount)
     {
         this.baseId = baseId;
         this.owner = owner;
-        this.settings = settings;
+        this.definition = definition;
 
         int startLevel;
 
         switch (owner.Type)
         {
             case BaseOwnerType.Player:
-                startLevel = settings.startingLevelPlayer;
+                startLevel = definition.StartingLevelPlayer;
                 break;
 
             default:
-                startLevel = settings.startingLevelOther;
+                startLevel = definition.StartingLevelOther;
                 break;
         }
 
-        levels = new int[settings.buildings.Length];
+        levels = new int[definition.Buildings.Length];
 
         for (int i = 0; i < levels.Length; i++)
         {
             levels[i] = startLevel;
+        }
+
+        turrets = new TurretData[turretSlotCount];
+
+        for (int i = 0; i < turrets.Length; i++)
+        {
+            turrets[i] = new TurretData(i < startingTurretCount ? definition.Turret.Fight.HP : 0f);
         }
     }
 
     public int GetLevel(int buildingIndex)
     {
         return levels[buildingIndex];
+    }
+
+    public TurretData GetTurret(int turretIndex)
+    {
+        return turrets[turretIndex];
     }
 
     public static ResourceType GetResource(int buildingIndex)
@@ -164,6 +182,24 @@ public class BaseData
         }
     }
 
+    // Az utolsó élő torony elestekor a fal leomlik.
+    public void DamageTurret(int turretIndex, float damage)
+    {
+        TurretData turret = turrets[turretIndex];
+
+        if (!turret.IsAlive)
+        {
+            return;
+        }
+
+        turret.TakeDamage(damage);
+
+        if (!turret.IsAlive && !HasAliveTurret())
+        {
+            Collapse();
+        }
+    }
+
     // A fal leomlása: a szintek a felükre csökkennek (felfelé kerekítve), a bázis gazdátlan lesz, a futó műveletek megszakadnak.
     public void Collapse()
     {
@@ -174,8 +210,26 @@ public class BaseData
 
         owner = new BaseOwner(BaseOwnerType.None, 0);
 
+        foreach (TurretData turret in turrets)
+        {
+            turret.Kill();
+        }
+
         EndProduction();
         EndUpgrade();
+    }
+
+    private bool HasAliveTurret()
+    {
+        foreach (TurretData turret in turrets)
+        {
+            if (turret.IsAlive)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void TickProduction(float deltaTime, IResourceWallet wallet)
@@ -217,7 +271,7 @@ public class BaseData
             return ActionInfo.ActionRunning;
         }
 
-        BuildingSettings building = settings.buildings[buildingIndex];
+        BuildingSettings building = definition.Buildings[buildingIndex];
         int level = levels[buildingIndex];
 
         producingIndex = buildingIndex;
@@ -234,7 +288,7 @@ public class BaseData
             return ActionInfo.ActionRunning;
         }
 
-        BuildingSettings building = settings.buildings[buildingIndex];
+        BuildingSettings building = definition.Buildings[buildingIndex];
         int targetLevel = levels[buildingIndex] + 1;
 
         if (targetLevel >= building.upgradeCostConcreteByLevel.Length)

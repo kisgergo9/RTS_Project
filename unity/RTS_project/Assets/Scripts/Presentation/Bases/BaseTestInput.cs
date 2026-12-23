@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 public class BaseTestInput : MonoBehaviour
 {
     [SerializeField] private int startingConcrete = 100000;
+    [SerializeField] private float testDamage = 40f;
 
     private readonly Key[] productionKeys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4 };
     private readonly Key[] upgradeKeys = { Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8 };
@@ -34,6 +35,7 @@ public class BaseTestInput : MonoBehaviour
         }
 
         HandleCollapseKey();
+        HandleDamageKey();
         HandleActionKeys();
     }
 
@@ -43,6 +45,27 @@ public class BaseTestInput : MonoBehaviour
         {
             controller.Data.Collapse();
             lastMessage = "A bázis leomlott";
+        }
+    }
+
+    // Az első még álló tornyot sebzi.
+    private void HandleDamageKey()
+    {
+        if (!Keyboard.current[Key.T].wasPressedThisFrame)
+        {
+            return;
+        }
+
+        BaseData data = controller.Data;
+
+        for (int i = 0; i < data.TurretCount; i++)
+        {
+            if (data.GetTurret(i).IsAlive)
+            {
+                data.DamageTurret(i, testDamage);
+                lastMessage = $"A(z) {i + 1}. torony sebződött";
+                return;
+            }
         }
     }
 
@@ -81,7 +104,7 @@ public class BaseTestInput : MonoBehaviour
 
         BaseData data = controller.Data;
 
-        GUILayout.BeginArea(new Rect(10, 10, 380, 210), GUI.skin.box);
+        GUILayout.BeginArea(new Rect(10, 10, 420, 250), GUI.skin.box);
         GUILayout.Label(GetStateText());
 
         for (int i = 0; i < data.BuildingCount; i++)
@@ -89,7 +112,8 @@ public class BaseTestInput : MonoBehaviour
             GUILayout.Label($"{BaseController.ResourceNames[i]}: {wallet.GetAmount(BaseData.GetResource(i))} | {GetBuildingText(data, i)}");
         }
 
-        GUILayout.Label("1-4: termelés, 5-8: fejlesztés, K: leomlás");
+        GUILayout.Label(GetTurretText(data));
+        GUILayout.Label("1-4: termelés, 5-8: fejlesztés, T: torony sebzése, K: leomlás");
         GUILayout.Label(lastMessage);
         GUILayout.EndArea();
     }
@@ -110,6 +134,22 @@ public class BaseTestInput : MonoBehaviour
         }
 
         return $"State: {state.Players.GetPlayer(stateBase.Owner.PlayerId).PlayerName} bázisa";
+    }
+
+    // Az álló tornyok és az életük, pl. "Tornyok: 1:100 2:60".
+    private string GetTurretText(BaseData data)
+    {
+        string text = "Tornyok:";
+
+        for (int i = 0; i < data.TurretCount; i++)
+        {
+            if (data.GetTurret(i).IsAlive)
+            {
+                text += $" {i + 1}:{Mathf.CeilToInt(data.GetTurret(i).Health)}";
+            }
+        }
+
+        return text;
     }
 
     private string GetBuildingText(BaseData data, int buildingIndex)

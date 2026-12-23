@@ -10,8 +10,9 @@ public class BaseController : MonoBehaviour
     [SerializeField] private BaseOwnerType startingOwnerType;
     [SerializeField] private int startingPlayerId;
 
-    [SerializeField] private BaseSettings settings;
+    [SerializeField] private BaseDefinition definition;
     [SerializeField] private BuildingView[] buildingViews;
+    [SerializeField] private BaseTurretView[] turretViews;
 
     private BaseData data;
     private IResourceWallet wallet;
@@ -59,10 +60,10 @@ public class BaseController : MonoBehaviour
         if (owner == null)
             throw new ArgumentNullException(nameof(owner));
 
-        if (settings == null)
+        if (definition == null)
         {
             throw new InvalidOperationException(
-                $"A bázishoz nincs BaseSettings hozzárendelve: {name}");
+                $"A bázishoz nincs BaseDefinition hozzárendelve: {name}");
         }
 
         wallet = resourceWallet;
@@ -74,7 +75,39 @@ public class BaseController : MonoBehaviour
         );
 
         // A nézeteket az Update frissíti: az Awake-ből hívott inicializáláskor még nem biztos, hogy készen állnak.
-        data = new BaseData(id, owner, settings);
+        data = new BaseData(id, owner, definition, turretViews.Length, GetStartingTurretCount(owner.Type));
+    }
+
+    // Játékos bázisán a definíció adja a tornyok számát. Sárga bázison a világgenerátor
+    // kapcsolja be az erőssége szerinti számú tornyot. Gazdátlan bázison nincs torony.
+    private int GetStartingTurretCount(BaseOwnerType ownerType)
+    {
+        switch (ownerType)
+        {
+            case BaseOwnerType.Player:
+                return definition.StartingTurretCount;
+
+            case BaseOwnerType.Yellow:
+                return CountActiveTurrets();
+
+            default:
+                return 0;
+        }
+    }
+
+    private int CountActiveTurrets()
+    {
+        int count = 0;
+
+        foreach (BaseTurretView turretView in turretViews)
+        {
+            if (turretView.gameObject.activeInHierarchy)
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     private BaseOwner CreateStartingOwner()
@@ -93,22 +126,7 @@ public class BaseController : MonoBehaviour
 
         data.Tick(Time.deltaTime, wallet);
         UpdateBuildingViews();
-    }
-
-    private void OnValidate()
-    {
-        if (settings == null || settings.buildings == null)
-        {
-            return;
-        }
-
-        for (int i = 0; i < settings.buildings.Length; i++)
-        {
-            if (settings.buildings[i] != null)
-            {
-                settings.buildings[i].name = $"{BaseData.GetResource(i)}Building";
-            }
-        }
+        UpdateTurretViews();
     }
 
     public ActionInfo StartAction(int buildingIndex, BuildingAction action)
@@ -138,6 +156,14 @@ public class BaseController : MonoBehaviour
             {
                 buildingViews[i].Show(data, i);
             }
+        }
+    }
+
+    private void UpdateTurretViews()
+    {
+        for (int i = 0; i < turretViews.Length; i++)
+        {
+            turretViews[i].Show(data.GetTurret(i));
         }
     }
 }
