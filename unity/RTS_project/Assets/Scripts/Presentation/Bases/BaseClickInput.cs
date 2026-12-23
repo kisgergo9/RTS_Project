@@ -1,8 +1,6 @@
 ﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Bal kattintás a saját bázis épületén megnyitja az ablakát, a gombjaira kattintva indul
-// a termelés, a fejlesztés, a toronyépítés vagy a gyártás. Máshova kattintva az ablak bezárul.
 [RequireComponent(typeof(BaseController))]
 [RequireComponent(typeof(BaseOwnerView))]
 public class BaseClickInput : MonoBehaviour
@@ -24,7 +22,6 @@ public class BaseClickInput : MonoBehaviour
             return;
         }
 
-        // Ha a bázis közben gazdát cserélt vagy leomlott, az ablak bezárul.
         if (!ownerView.IsOwnedByLocalPlayer)
         {
             Select(-1);
@@ -42,7 +39,6 @@ public class BaseClickInput : MonoBehaviour
         BuildingView[] views = controller.BuildingViews;
         CentralBuildingView central = controller.CentralView;
 
-        // A nyitott ablak eltakarhat egy másik épületet, ezért az ablak az első.
         if (selectedIndex == views.Length && central.PanelContains(point))
         {
             int option = central.ButtonAt(point);
@@ -79,7 +75,6 @@ public class BaseClickInput : MonoBehaviour
         Select(index);
     }
 
-    // -1: nincs kijelölt épület, a termelőépületek száma: a központi épület.
     private void Select(int index)
     {
         selectedIndex = index;

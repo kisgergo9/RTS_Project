@@ -1,11 +1,9 @@
 ﻿using UnityEngine;
 
-// A központi épület: kattintásra itt lehet tornyot építeni és egységet gyártani.
 [RequireComponent(typeof(SpriteRenderer))]
 public class CentralBuildingView : MonoBehaviour
 {
     private const float PanelGap = 0.1f;
-    // A nyitott ablak a többi épület ablaka fölé kerül.
     private const int PanelOrder = 200;
 
     private SpriteRenderer spriteRenderer;
@@ -13,7 +11,6 @@ public class CentralBuildingView : MonoBehaviour
     private CentralPanel panel;
     private CentralProgressPanel progressPanel;
 
-    // Kattintással kijelölt épület: az ablaka nyitva van, és a gombjaira lehet kattintani.
     public bool IsSelected { get; set; }
 
     private void Awake()
@@ -93,9 +90,11 @@ public class CentralBuildingView : MonoBehaviour
         else
         {
             UnitProductionSettings unit = definition.Units[option - 1];
+            Sprite icon = unit.prefab.GetComponent<SpriteRenderer>().sprite;
             Transform turret = unit.prefab.transform.Find("TurretPivot");
+            Sprite iconTop = turret == null ? null : turret.GetComponent<SpriteRenderer>().sprite;
             Vector2 topOffset = turret == null ? Vector2.zero : turret.localPosition;
-            panel.SetButton(option, GetName(definition, option), cost, unit.icon, unit.iconTop, topOffset, clickable, missing);
+            panel.SetButton(option, GetName(definition, option), cost, icon, iconTop, topOffset, clickable, missing);
         }
     }
 

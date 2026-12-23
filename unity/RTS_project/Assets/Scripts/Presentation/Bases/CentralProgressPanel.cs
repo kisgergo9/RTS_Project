@@ -1,7 +1,6 @@
 ﻿using TMPro;
 using UnityEngine;
 
-// Kis sáv a központi épület alatt: gyártás közben mutatja a készülő tételt, ha az ablak nincs nyitva.
 public class CentralProgressPanel : WorldPanel
 {
     private const float Width = 2.4f;

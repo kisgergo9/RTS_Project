@@ -12,13 +12,11 @@ public class BaseTestInput : MonoBehaviour
     private GameBootstrapper bootstrapper;
     private string lastMessage = "";
 
-    // A GameBootstrapper Awake-je ekkorra már inicializálta a bázist.
     private void Start()
     {
         controller = GetComponent<BaseController>();
         bootstrapper = FindFirstObjectByType<GameBootstrapper>();
 
-        // A teszthez a tulajdonos játékos készlete kap betont, szenet és acélt.
         if (controller.Wallet != null)
         {
             controller.Wallet.Add(ResourceType.Concrete, startingConcrete);
@@ -47,7 +45,6 @@ public class BaseTestInput : MonoBehaviour
         }
     }
 
-    // Az első még álló tornyot sebzi.
     private void HandleDamageKey()
     {
         if (!Keyboard.current[Key.T].wasPressedThisFrame)
@@ -93,7 +90,6 @@ public class BaseTestInput : MonoBehaviour
         GUILayout.EndArea();
     }
 
-    // A tulajdonost a közös állapotból olvassa vissza, így látszik, hogy a bázis be van kötve.
     private string GetStateText()
     {
         GameState state = bootstrapper.State;
@@ -111,7 +107,6 @@ public class BaseTestInput : MonoBehaviour
         return $"State: {state.Players.GetPlayer(stateBase.Owner.PlayerId).PlayerName} bázisa";
     }
 
-    // Az álló tornyok és az életük, pl. "Tornyok: 1:100 2:60".
     private string GetTurretText(BaseData data)
     {
         string text = "Tornyok:";

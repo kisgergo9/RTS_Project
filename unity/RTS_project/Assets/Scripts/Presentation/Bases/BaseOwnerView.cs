@@ -8,7 +8,6 @@ public class BaseOwnerView : MonoBehaviour
     [SerializeField] private GameObject wall;
     [SerializeField] private TMP_Text ownerText;
 
-    // A Cloth.controller állapotainak nevei.
     [SerializeField] private string ownFlagState = "FlagClothAnim";
     [SerializeField] private string enemyFlagState = "FlagClothEnemy";
     [SerializeField] private string yellowFlagState = "FlagClothYellow";
@@ -17,8 +16,6 @@ public class BaseOwnerView : MonoBehaviour
     private BaseOwner shownOwner;
     private int localPlayerId;
 
-    // A helyi játékost a GameBootstrapper adja meg. A zászló a következő
-    // Update-ben frissül.
     public void SetLocalPlayer(int playerId)
     {
         localPlayerId = playerId;
@@ -70,7 +67,6 @@ public class BaseOwnerView : MonoBehaviour
                 break;
         }
 
-        // Gazdátlan bázison nincs zászló.
         clothAnimator.gameObject.SetActive(state != null);
 
         if (state != null)

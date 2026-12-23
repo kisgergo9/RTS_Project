@@ -26,7 +26,6 @@ public class TurretData
         timeSinceDamage = 0f;
     }
 
-    // Az élő, sérült torony a sebződés utáni várakozás leteltével gyógyul.
     public void Regenerate(float deltaTime, float perSecond, float delay, float maxHealth)
     {
         timeSinceDamage += deltaTime;

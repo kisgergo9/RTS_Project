@@ -93,7 +93,6 @@ public sealed class GameBootstrapper : MonoBehaviour
     {
 		_registrar = GetComponent<GameObjectRegistrar>();
 
-        // A generált világos jelenetekben nincs a GameObjecten, ilyenkor itt jön létre.
         if (_registrar == null)
             _registrar = gameObject.AddComponent<GameObjectRegistrar>();
 

@@ -1,7 +1,6 @@
 ﻿using TMPro;
 using UnityEngine;
 
-// A bázis épületei fölötti ablakok közös része: keret, szöveg, elhelyezés, kattintás.
 public abstract class WorldPanel
 {
     protected const float Border = 0.04f;
@@ -34,7 +33,6 @@ public abstract class WorldPanel
         root = new GameObject("InfoPanel");
         root.transform.SetParent(parent, false);
 
-        // A szülő méretétől függetlenül ugyanakkora legyen az ablak.
         Vector3 parentScale = parent.lossyScale;
         root.transform.localScale = new Vector3(PanelScale / parentScale.x, PanelScale / parentScale.y, 1f);
 
@@ -42,7 +40,6 @@ public abstract class WorldPanel
         CreateBox("Background", 0f, 0f, width - 2f * Border, height - 2f * Border, BackgroundColor, 1);
     }
 
-    // Az ablak az épület teteje fölött, annak közepén áll; a távolság világegységben van megadva.
     public void SetPosition(Vector2 topCenter, float gap)
     {
         float parentScaleY = root.transform.parent.lossyScale.y;
@@ -61,7 +58,6 @@ public abstract class WorldPanel
         root.SetActive(visible);
     }
 
-    // A pont világkoordinátában van.
     public bool Contains(Vector2 point)
     {
         Vector3 local = root.transform.InverseTransformPoint(point);
@@ -76,7 +72,6 @@ public abstract class WorldPanel
         }
     }
 
-    // A középre igazított sáv balról töltődik.
     protected static void SetBarFill(SpriteRenderer fill, float barWidth, float progress)
     {
         float fillWidth = barWidth * Mathf.Clamp01(progress);
@@ -112,7 +107,6 @@ public abstract class WorldPanel
         return renderer;
     }
 
-    // A kép arányosan akkora lesz, hogy a hosszabbik oldala size legyen.
     protected static void Fit(SpriteRenderer renderer, Sprite sprite, float size)
     {
         renderer.sprite = sprite;
@@ -139,7 +133,6 @@ public abstract class WorldPanel
         text.sortingLayerID = sortingLayerId;
         text.sortingOrder = sortingOrder + 5;
 
-        // Balra zárt szövegnél x a bal, jobbra zártnál a jobb széle.
         float pivotX = alignment == TextAlignmentOptions.MidlineLeft ? 0f : alignment == TextAlignmentOptions.MidlineRight ? 1f : 0.5f;
         text.rectTransform.pivot = new Vector2(pivotX, 0.5f);
 

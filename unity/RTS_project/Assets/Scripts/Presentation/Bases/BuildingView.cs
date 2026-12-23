@@ -18,7 +18,6 @@ public class BuildingView : MonoBehaviour
         outline = new BuildingOutline(spriteRenderer);
     }
 
-    // Kattintással kijelölt épület: az ablaka nyitva van, és a soraira lehet kattintani.
     public bool IsSelected { get; set; }
 
     public bool ContainsBuilding(Vector2 point)

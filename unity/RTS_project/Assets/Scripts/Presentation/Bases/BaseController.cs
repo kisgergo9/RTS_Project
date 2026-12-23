@@ -1,10 +1,15 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
-
 
 public class BaseController : MonoBehaviour
 {
+    private static readonly Vector2 GroundParkingOffset = new Vector2(-0.5f, -0.3f);
+    private static readonly Vector2 ApcParkingOffset = new Vector2(0f, -0.5f);
+    private const float ParkingRadius = 8f;
+
     public static readonly string[] ResourceNames = { "Szén", "Acél", "Olaj", "Beton" };
 
     [SerializeField] private int baseId;
@@ -16,7 +21,6 @@ public class BaseController : MonoBehaviour
     [SerializeField] private BaseTurretView[] turretViews;
     [SerializeField] private CentralBuildingView centralView;
 
-    // Itt jelenik meg az elkészült egység, és innen indul a kijárata felé.
     [SerializeField] private Transform unitSpawn;
     [SerializeField] private Transform gate;
     [SerializeField] private Transform groundExit;
@@ -31,7 +35,6 @@ public class BaseController : MonoBehaviour
 
     public CentralBuildingView CentralView => centralView;
 
-    // A tulajdonos készlete (PlayerState), nem játékos tulajdonú bázison null.
     public IResourceWallet Wallet => wallet;
 
     public bool IsInitialized => data != null;
@@ -86,12 +89,9 @@ public class BaseController : MonoBehaviour
             transform.position.z
         );
 
-        // A nézeteket az Update frissíti: az Awake-ből hívott inicializáláskor még nem biztos, hogy készen állnak.
         data = new BaseData(id, owner, definition, turretViews.Length, GetStartingTurretCount(owner.Type));
     }
 
-    // Játékos bázisán a definíció adja a tornyok számát. Sárga bázison a világgenerátor
-    // kapcsolja be az erőssége szerinti számú tornyot. Gazdátlan bázison nincs torony.
     private int GetStartingTurretCount(BaseOwnerType ownerType)
     {
         switch (ownerType)
@@ -158,7 +158,6 @@ public class BaseController : MonoBehaviour
                 "A bázis még nincs inicializálva.");
         }
 
-        // Termelni és fejleszteni csak játékos tulajdonú bázison lehet.
         if (data.Owner.Type != BaseOwnerType.Player)
         {
             return ActionInfo.NotAllowed;
@@ -167,7 +166,6 @@ public class BaseController : MonoBehaviour
         return data.StartAction(buildingIndex, action, wallet);
     }
 
-    // Torony építése vagy egység gyártása a központi épületben.
     public ActionInfo StartCentral(int option)
     {
         if (data.Owner.Type != BaseOwnerType.Player)
@@ -184,21 +182,26 @@ public class BaseController : MonoBehaviour
         UnitGroupMember unit = Instantiate(prefab, unitSpawn.position, prefab.transform.rotation);
         unit.SetOwner(BaseOwnerType.Player, data.Owner.PlayerId);
 
-        // A falakon nincs ütközés, ezért mindenki a kapun (a két fal közti résen) megy ki.
-        Vector2[] route = unit.Type == UnitType.APC
-            ? new Vector2[] { gate.position, apcExit.position }
-            : new Vector2[] { gate.position, apcExit.position, groundExit.position };
-        route[route.Length - 1] = FindFreeSpot(route[route.Length - 1]);
+        Vector2 parking = unit.Type == UnitType.APC
+            ? (Vector2)apcExit.position + ApcParkingOffset
+            : (Vector2)groundExit.position + GroundParkingOffset;
 
-        StartCoroutine(DriveOut(unit, route));
+        UnitGroup group = FindWaitingGroup(unit, parking);
+        Vector2 destination = group != null && group.TryGetJoinSlot(unit, out _, out Vector3 slot)
+            ? (Vector2)slot
+            : FindFreeSpot(unit, parking);
+
+        Vector2[] route = { gate.position, apcExit.position, destination };
+        StartCoroutine(DriveOut(unit, route, group));
     }
 
-    // A Spawn pont a bázis mozgást tiltó területén (Blocker) belül van, ahonnan az egység
-    // elakadna, ezért a kijáratig a bázis viszi ki, onnan irányítható szabadon.
-    private IEnumerator DriveOut(UnitGroupMember unit, Vector2[] route)
+    private IEnumerator DriveOut(UnitGroupMember unit, Vector2[] route, UnitGroup group)
     {
         DirectionalSpriteRenderer hull = unit.GetComponent<DirectionalSpriteRenderer>();
         float speed = unit.Definition.Movement.MoveSpeed;
+
+        UnitMovement movement = unit.GetComponent<UnitMovement>();
+        movement.enabled = false;
 
         foreach (Vector2 point in route)
         {
@@ -216,17 +219,55 @@ public class BaseController : MonoBehaviour
                 yield return null;
             }
         }
-    }
 
-    // Ha a kijáratnál már áll egység, az új tőle balra, a bázistól kifelé áll meg.
-    private static Vector2 FindFreeSpot(Vector2 spot)
-    {
-        while (Array.Exists(Physics2D.OverlapCircleAll(spot, 0.4f), hit => hit.GetComponentInParent<UnitGroupMember>() != null))
+        if (unit == null)
         {
-            spot += Vector2.left * 0.8f;
+            yield break;
         }
 
-        return spot;
+        movement.enabled = true;
+
+        if (group != null && !unit.Group.IsMoving && group.TryGetJoinSlot(unit, out _, out Vector3 slot)
+            && Vector2.Distance(unit.transform.position, slot) < 1f)
+        {
+            UnitGroupManager.Instance.MergeNewestMember(unit.Group, group);
+        }
+    }
+
+    private static UnitGroup FindWaitingGroup(UnitGroupMember unit, Vector2 parking)
+    {
+        foreach (UnitGroupMember other in FindObjectsByType<UnitGroupMember>(FindObjectsSortMode.None))
+        {
+            if (other != unit && other.Definition == unit.Definition && other.OwnerPlayerId == unit.OwnerPlayerId
+                && other.Group != null && !other.Group.IsMoving && !other.Group.IsFull
+                && Vector2.Distance(other.transform.position, parking) < ParkingRadius)
+            {
+                return other.Group;
+            }
+        }
+
+        return null;
+    }
+
+    private static Vector2 FindFreeSpot(UnitGroupMember unit, Vector2 parking)
+    {
+        UnitCollisionHandler collision = unit.GetComponent<UnitCollisionHandler>();
+
+        IEnumerable<Vector2> spots = Enumerable.Range(0, 30)
+            .Select(i => parking + new Vector2(-(i % 3) * 1.6f, -(i / 3) * 0.9f))
+            .OrderBy(spot => Vector2.Distance(spot, parking));
+
+        foreach (Vector2 spot in spots)
+        {
+            bool taken = Array.Exists(Physics2D.OverlapCircleAll(spot, 0.7f), hit => hit.GetComponentInParent<UnitGroupMember>() != null);
+
+            if (!taken && collision.CanOccupyPosition(spot))
+            {
+                return spot;
+            }
+        }
+
+        return parking;
     }
 
     private void UpdateBuildingViews()

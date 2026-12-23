@@ -1,6 +1,5 @@
 ﻿using UnityEngine;
 
-// Fehér körvonal egy épület képe körül: a sprite kicsit felnagyított, egyszínű másolata mögötte.
 public class BuildingOutline
 {
     private static readonly Color OutlineColor = new Color32(255, 255, 255, 130);
@@ -35,7 +34,6 @@ public class BuildingOutline
     {
         renderer.sprite = sprite;
 
-        // A nagyítás a sprite közepe körül történjen, ne a pivot körül.
         if (sprite != null)
         {
             renderer.transform.localPosition = -sprite.bounds.center * (OutlineScale - 1f);

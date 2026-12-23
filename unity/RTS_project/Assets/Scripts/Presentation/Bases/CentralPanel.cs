@@ -1,8 +1,6 @@
 ﻿using TMPro;
 using UnityEngine;
 
-// A központi épület ablaka: a torony és a gyártható egységek gombjai sorokban,
-// alattuk a készülő tétel és az előrehaladása.
 public class CentralPanel : WorldPanel
 {
     private const float ButtonWidth = 1.25f;
@@ -11,12 +9,10 @@ public class CentralPanel : WorldPanel
     private const float Margin = 0.15f;
     private const int Columns = 5;
 
-    // A gombok fölötti cím és az alattuk lévő állapotsor helye.
     private const float Header = 0.48f;
     private const float Footer = 0.42f;
     private const float BarHeight = 0.08f;
 
-    // A gomb közepéhez képest.
     private const float IconY = 0.37f;
     private const float IconWidth = 1.1f;
     private const float IconHeight = 0.6f;
@@ -88,7 +84,6 @@ public class CentralPanel : WorldPanel
         SetBarFill(barFill, barWidth, progress);
     }
 
-    // A ponton lévő gomb sorszáma, -1 ha nincs.
     public int ButtonAt(Vector2 point)
     {
         Vector3 local = root.transform.InverseTransformPoint(point);
@@ -114,8 +109,6 @@ public class CentralPanel : WorldPanel
         return Header + rows * ButtonHeight + (rows - 1) * Gap + Footer;
     }
 
-    // A test és a torony együtt, arányosan befér az ikon helyére.
-    // A torony a prefabban beállított eltolással kerül a testre.
     private static void ShowIcon(Button button, Sprite icon, Sprite iconTop, Vector2 topOffset)
     {
         button.icon.sprite = icon;
@@ -145,7 +138,6 @@ public class CentralPanel : WorldPanel
         button.iconTop.transform.localPosition = position + topOffset * scale;
     }
 
-    // A kép átlátszó szegély nélküli része, a kép középpontjához képest.
     private static Rect VisibleArea(Sprite sprite)
     {
         Vector2 min = sprite.vertices[0];

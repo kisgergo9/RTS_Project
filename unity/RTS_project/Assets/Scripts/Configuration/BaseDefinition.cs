@@ -68,10 +68,6 @@ public class UnitProductionSettings
 {
     public UnitGroupMember prefab;
 
-    public Sprite icon;
-    [Tooltip("Az ikonra rajzolt második kép, pl. a harckocsi tornya. Lehet üres.")]
-    public Sprite iconTop;
-
     public int costSteel;
     public int costCoal;
     public int buildTime;
