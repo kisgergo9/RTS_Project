@@ -13,14 +13,11 @@ public class BaseOwnerView : MonoBehaviour
     [SerializeField] private string enemyFlagState = "FlagClothEnemy";
     [SerializeField] private string yellowFlagState = "FlagClothYellow";
 
-    // IDEIGLENES: a helyi játékos azonosítója (később a játék adja meg).
-    [SerializeField] private int localPlayerId;
-
     private BaseController controller;
     private BaseOwner shownOwner;
+    private int localPlayerId;
 
-    // A helyi játékos beállítása futás közben (generált világban a
-    // GameBootstrapper adja meg, amíg nincs hálózat). A zászló a következő
+    // A helyi játékost a GameBootstrapper adja meg. A zászló a következő
     // Update-ben frissül.
     public void SetLocalPlayer(int playerId)
     {

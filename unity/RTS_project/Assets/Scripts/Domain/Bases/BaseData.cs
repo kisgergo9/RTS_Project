@@ -40,7 +40,8 @@ public enum ActionInfo
     Started,
     ActionRunning,
     MaxLevelReached,
-    NotEnoughConcrete
+    NotEnoughConcrete,
+    NotAllowed
 }
 
 public class BaseData

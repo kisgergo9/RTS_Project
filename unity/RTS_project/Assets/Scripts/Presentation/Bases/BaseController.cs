@@ -18,6 +18,9 @@ public class BaseController : MonoBehaviour
 
     public BaseData Data => data;
 
+    // A tulajdonos készlete (PlayerState), nem játékos tulajdonú bázison null.
+    public IResourceWallet Wallet => wallet;
+
     public bool IsInitialized => data != null;
 
     // A GameBootstrapper hívja meg a játék inicializálásakor.
@@ -70,9 +73,8 @@ public class BaseController : MonoBehaviour
             transform.position.z
         );
 
+        // A nézeteket az Update frissíti: az Awake-ből hívott inicializáláskor még nem biztos, hogy készen állnak.
         data = new BaseData(id, owner, settings);
-
-        UpdateBuildingViews();
     }
 
     private BaseOwner CreateStartingOwner()
@@ -109,17 +111,18 @@ public class BaseController : MonoBehaviour
         }
     }
 
-    public void SetWallet(IResourceWallet newWallet)
-    {
-        wallet = newWallet;
-    }
-
     public ActionInfo StartAction(int buildingIndex, BuildingAction action)
     {
         if (!IsInitialized)
         {
             throw new InvalidOperationException(
                 "A bázis még nincs inicializálva.");
+        }
+
+        // Termelni és fejleszteni csak játékos tulajdonú bázison lehet.
+        if (data.Owner.Type != BaseOwnerType.Player)
+        {
+            return ActionInfo.NotAllowed;
         }
 
         return data.StartAction(buildingIndex, action, wallet);

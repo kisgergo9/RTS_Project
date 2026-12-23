@@ -10,16 +10,20 @@ public class BaseTestInput : MonoBehaviour
     private readonly Key[] upgradeKeys = { Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8 };
 
     private BaseController controller;
-    private IResourceWallet wallet;
+    private GameBootstrapper bootstrapper;
     private string lastMessage = "";
 
+    // A GameBootstrapper Awake-je ekkorra már inicializálta a bázist.
     private void Start()
     {
         controller = GetComponent<BaseController>();
+        bootstrapper = FindFirstObjectByType<GameBootstrapper>();
 
-        wallet = new SimpleWallet();
-        wallet.Add(ResourceType.Concrete, startingConcrete);
-        controller.SetWallet(wallet);
+        // A teszthez a tulajdonos játékos készlete kap betont.
+        if (controller.Wallet != null)
+        {
+            controller.Wallet.Add(ResourceType.Concrete, startingConcrete);
+        }
     }
 
     private void Update()
@@ -68,6 +72,8 @@ public class BaseTestInput : MonoBehaviour
 
     private void OnGUI()
     {
+        IResourceWallet wallet = controller.Wallet;
+
         if (wallet == null)
         {
             return;
@@ -75,7 +81,8 @@ public class BaseTestInput : MonoBehaviour
 
         BaseData data = controller.Data;
 
-        GUILayout.BeginArea(new Rect(10, 10, 380, 190), GUI.skin.box);
+        GUILayout.BeginArea(new Rect(10, 10, 380, 210), GUI.skin.box);
+        GUILayout.Label(GetStateText());
 
         for (int i = 0; i < data.BuildingCount; i++)
         {
@@ -85,6 +92,24 @@ public class BaseTestInput : MonoBehaviour
         GUILayout.Label("1-4: termelés, 5-8: fejlesztés, K: leomlás");
         GUILayout.Label(lastMessage);
         GUILayout.EndArea();
+    }
+
+    // A tulajdonost a közös állapotból olvassa vissza, így látszik, hogy a bázis be van kötve.
+    private string GetStateText()
+    {
+        GameState state = bootstrapper.State;
+
+        if (!state.World.TryGetBase(controller.Data.BaseId, out BaseData stateBase))
+        {
+            return "A bázis nincs a State-ben";
+        }
+
+        if (stateBase.Owner.Type != BaseOwnerType.Player)
+        {
+            return "State: gazdátlan bázis";
+        }
+
+        return $"State: {state.Players.GetPlayer(stateBase.Owner.PlayerId).PlayerName} bázisa";
     }
 
     private string GetBuildingText(BaseData data, int buildingIndex)
@@ -119,6 +144,9 @@ public class BaseTestInput : MonoBehaviour
 
             case ActionInfo.NotEnoughConcrete:
                 return "nincs elég beton";
+
+            case ActionInfo.NotAllowed:
+                return "csak játékos bázisán indítható";
 
             default:
                 return info.ToString();

@@ -92,6 +92,11 @@ public sealed class GameBootstrapper : MonoBehaviour
     private void Awake()
     {
 		_registrar = GetComponent<GameObjectRegistrar>();
+
+        // A generált világos jelenetekben nincs a GameObjecten, ilyenkor itt jön létre.
+        if (_registrar == null)
+            _registrar = gameObject.AddComponent<GameObjectRegistrar>();
+
         Initialize();
     }
 
@@ -165,6 +170,9 @@ public sealed class GameBootstrapper : MonoBehaviour
 
             baseController.InitializeFromSceneConfiguration(
                 State.Players);
+
+            if (baseController.TryGetComponent(out BaseOwnerView ownerView))
+                ownerView.SetLocalPlayer(localPlayerId);
 
             State.RegisterBase(baseController.Data);
         }
