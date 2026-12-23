@@ -82,10 +82,20 @@ public class CentralBuildingView : MonoBehaviour
         string cost = info == ActionInfo.MaxTurretsReached ? "nincs hely" : GetCostText(data, option);
         bool clickable = info == ActionInfo.Available;
         bool missing = info == ActionInfo.NotEnoughResources;
+        bool done = info == ActionInfo.MaxLevelReached;
+
+        if (done)
+        {
+            cost = "kész";
+        }
 
         if (option == BaseData.TurretOption)
         {
-            panel.SetButton(option, "Torony", cost, definition.TurretIcon, null, Vector2.zero, clickable, missing);
+            panel.SetButton(option, GetName(definition, option), cost, definition.TurretIcon, null, Vector2.zero, clickable, missing, done);
+        }
+        else if (option == data.WallOption)
+        {
+            panel.SetButton(option, GetName(definition, option), cost, definition.WallIcon, null, Vector2.zero, clickable, missing, done);
         }
         else
         {
@@ -94,7 +104,7 @@ public class CentralBuildingView : MonoBehaviour
             Transform turret = unit.prefab.transform.Find("TurretPivot");
             Sprite iconTop = turret == null ? null : turret.GetComponent<SpriteRenderer>().sprite;
             Vector2 topOffset = turret == null ? Vector2.zero : turret.localPosition;
-            panel.SetButton(option, GetName(definition, option), cost, icon, iconTop, topOffset, clickable, missing);
+            panel.SetButton(option, GetName(definition, option), cost, icon, iconTop, topOffset, clickable, missing, done);
         }
     }
 
@@ -110,13 +120,23 @@ public class CentralBuildingView : MonoBehaviour
 
     private static string GetName(BaseDefinition definition, int option)
     {
-        return option == BaseData.TurretOption ? "Torony" : definition.Units[option - 1].prefab.Definition.DisplayName;
+        if (option == BaseData.TurretOption)
+        {
+            return "Torony";
+        }
+
+        return option > definition.Units.Length ? "Fal fejlesztés" : definition.Units[option - 1].prefab.Definition.DisplayName;
     }
 
     private static string GetCostText(BaseData data, int option)
     {
         int steel = data.GetSteelCost(option);
         int coal = data.GetCoalCost(option);
+
+        if (steel == 0)
+        {
+            return $"{coal} szén";
+        }
 
         return coal > 0 ? $"{steel} acél\n{coal} szén" : $"{steel} acél";
     }

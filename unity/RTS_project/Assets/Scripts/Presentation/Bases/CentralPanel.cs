@@ -62,7 +62,7 @@ public class CentralPanel : WorldPanel
         root.SetActive(false);
     }
 
-    public void SetButton(int index, string name, string cost, Sprite icon, Sprite iconTop, Vector2 topOffset, bool clickable, bool missing)
+    public void SetButton(int index, string name, string cost, Sprite icon, Sprite iconTop, Vector2 topOffset, bool clickable, bool missing, bool done)
     {
         Button button = buttons[index];
 
@@ -71,6 +71,7 @@ public class CentralPanel : WorldPanel
         SetText(button.cost, cost);
         button.name.color = clickable ? LabelColor : IdleColor;
         button.cost.color = missing ? MissingColor : button.name.color;
+        button.icon.color = done ? IdleColor : Color.white;
 
         if (button.icon.sprite != icon)
         {

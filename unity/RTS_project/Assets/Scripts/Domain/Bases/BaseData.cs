@@ -72,6 +72,7 @@ public class BaseData
     private float centralTimeLeft;
     private float centralTimeTotal;
     private int finishedUnit = -1;
+    private bool wallUpgraded;
 
     public int BaseId
     {
@@ -95,7 +96,17 @@ public class BaseData
 
     public int CentralOptionCount
     {
+        get { return definition.Units.Length + 2; }
+    }
+
+    public int WallOption
+    {
         get { return definition.Units.Length + 1; }
+    }
+
+    public bool WallUpgraded
+    {
+        get { return wallUpgraded; }
     }
 
     // A központi épületben most készülő tétel, -1 ha nincs.
@@ -203,11 +214,21 @@ public class BaseData
 
     public int GetSteelCost(int option)
     {
+        if (option == WallOption)
+        {
+            return 0;
+        }
+
         return option == TurretOption ? definition.TurretCostSteel : definition.Units[option - 1].costSteel;
     }
 
     public int GetCoalCost(int option)
     {
+        if (option == WallOption)
+        {
+            return definition.WallUpgradeCostCoal;
+        }
+
         return option == TurretOption ? 0 : definition.Units[option - 1].costCoal;
     }
 
@@ -222,6 +243,11 @@ public class BaseData
         if (option == TurretOption && !HasEmptyTurretSlot())
         {
             return ActionInfo.MaxTurretsReached;
+        }
+
+        if (option == WallOption && wallUpgraded)
+        {
+            return ActionInfo.MaxLevelReached;
         }
 
         if (wallet.GetAmount(ResourceType.Steel) < GetSteelCost(option)
@@ -246,7 +272,7 @@ public class BaseData
         wallet.TrySpend(ResourceType.Coal, GetCoalCost(option));
 
         centralOption = option;
-        centralTimeLeft = option == TurretOption ? definition.TurretBuildTime : definition.Units[option - 1].buildTime;
+        centralTimeLeft = GetCentralTime(option);
         centralTimeTotal = centralTimeLeft;
         return ActionInfo.Started;
     }
@@ -327,7 +353,7 @@ public class BaseData
             return;
         }
 
-        turret.TakeDamage(damage);
+        turret.TakeDamage(wallUpgraded ? damage * definition.WallDamageMultiplier : damage);
 
         if (!turret.IsAlive && !HasAliveTurret())
         {
@@ -354,6 +380,17 @@ public class BaseData
         EndUpgrade();
         EndCentral();
         finishedUnit = -1;
+        wallUpgraded = false;
+    }
+
+    private int GetCentralTime(int option)
+    {
+        if (option == WallOption)
+        {
+            return definition.WallUpgradeTime;
+        }
+
+        return option == TurretOption ? definition.TurretBuildTime : definition.Units[option - 1].buildTime;
     }
 
     private bool HasEmptyTurretSlot()
@@ -399,6 +436,10 @@ public class BaseData
         if (centralOption == TurretOption)
         {
             BuildTurret();
+        }
+        else if (centralOption == WallOption)
+        {
+            wallUpgraded = true;
         }
         else
         {

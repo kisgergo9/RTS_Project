@@ -19,6 +19,10 @@ MonoBehaviour:
   turretRegenPerSecond: 5
   turretRegenDelay: 5
   turretIcon: {fileID: -3255897101563602938, guid: 14422215205083647a23d51991ee85d4, type: 3}
+  wallUpgradeCostCoal: 500
+  wallUpgradeTime: 30
+  wallDamageMultiplier: 0.5
+  wallIcon: {fileID: 6246843089809135472, guid: af27c026e87fe1d4b8d66414c1f056cc, type: 3}
   units:
   - prefab: {fileID: 8734295922587518796, guid: 4a17ec56fd892df4b87666fa744dd9e0, type: 3}
     icon: {fileID: -351700239048426071, guid: 8049d35adb8ad7849984d92be174f73b, type: 3}

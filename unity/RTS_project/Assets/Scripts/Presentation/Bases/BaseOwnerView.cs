@@ -6,6 +6,7 @@ public class BaseOwnerView : MonoBehaviour
 {
     [SerializeField] private Animator clothAnimator;
     [SerializeField] private GameObject wall;
+    [SerializeField] private GameObject upgradedWall;
     [SerializeField] private TMP_Text ownerText;
 
     [SerializeField] private string ownFlagState = "FlagClothAnim";
@@ -40,6 +41,8 @@ public class BaseOwnerView : MonoBehaviour
     {
         BaseOwner owner = controller.Data.Owner;
 
+        ShowWall(owner);
+
         if (owner == shownOwner)
         {
             return;
@@ -48,7 +51,6 @@ public class BaseOwnerView : MonoBehaviour
         shownOwner = owner;
 
         ShowFlag(owner);
-        ShowWall(owner);
         ShowOwnerText(owner);
     }
 
@@ -78,7 +80,10 @@ public class BaseOwnerView : MonoBehaviour
     // Gazdátlan bázison nincs fal.
     private void ShowWall(BaseOwner owner)
     {
-        wall.SetActive(owner.Type != BaseOwnerType.None);
+        bool hasWall = owner.Type != BaseOwnerType.None;
+
+        wall.SetActive(hasWall && !controller.Data.WallUpgraded);
+        upgradedWall.SetActive(hasWall && controller.Data.WallUpgraded);
     }
 
     private void ShowOwnerText(BaseOwner owner)

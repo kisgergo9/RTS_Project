@@ -26,6 +26,16 @@ public sealed class BaseDefinition : ScriptableObject
     [SerializeField] private float turretRegenDelay = 5f;
     [SerializeField] private Sprite turretIcon;
 
+    [Header("Wall Upgrade")]
+    [Min(0)]
+    [SerializeField] private int wallUpgradeCostCoal = 500;
+    [Min(0)]
+    [SerializeField] private int wallUpgradeTime = 30;
+    [Tooltip("A fejlesztett fal mellett a tornyok a sebzés ennyied részét kapják.")]
+    [Range(0f, 1f)]
+    [SerializeField] private float wallDamageMultiplier = 0.5f;
+    [SerializeField] private Sprite wallIcon;
+
     [Header("Unit Production")]
     [Tooltip("A központi épületben gyártható egységek, a gombok sorrendjében.")]
     [SerializeField] private UnitProductionSettings[] units = Array.Empty<UnitProductionSettings>();
@@ -44,6 +54,10 @@ public sealed class BaseDefinition : ScriptableObject
     public float TurretRegenPerSecond => turretRegenPerSecond;
     public float TurretRegenDelay => turretRegenDelay;
     public Sprite TurretIcon => turretIcon;
+    public int WallUpgradeCostCoal => wallUpgradeCostCoal;
+    public int WallUpgradeTime => wallUpgradeTime;
+    public float WallDamageMultiplier => wallDamageMultiplier;
+    public Sprite WallIcon => wallIcon;
     public UnitProductionSettings[] Units => units;
     public int StartingLevelPlayer => startingLevelPlayer;
     public int StartingLevelOther => startingLevelOther;
