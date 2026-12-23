@@ -7,9 +7,6 @@ public class BaseTestInput : MonoBehaviour
     [SerializeField] private int startingConcrete = 100000;
     [SerializeField] private float testDamage = 40f;
 
-    private readonly Key[] productionKeys = { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4 };
-    private readonly Key[] upgradeKeys = { Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8 };
-
     private BaseController controller;
     private GameBootstrapper bootstrapper;
     private string lastMessage = "";
@@ -36,7 +33,6 @@ public class BaseTestInput : MonoBehaviour
 
         HandleCollapseKey();
         HandleDamageKey();
-        HandleActionKeys();
     }
 
     private void HandleCollapseKey()
@@ -69,30 +65,6 @@ public class BaseTestInput : MonoBehaviour
         }
     }
 
-    private void HandleActionKeys()
-    {
-        for (int i = 0; i < productionKeys.Length; i++)
-        {
-            if (Keyboard.current[productionKeys[i]].wasPressedThisFrame)
-            {
-                StartAction(i, BuildingAction.Produce);
-            }
-
-            if (Keyboard.current[upgradeKeys[i]].wasPressedThisFrame)
-            {
-                StartAction(i, BuildingAction.Upgrade);
-            }
-        }
-    }
-
-    private void StartAction(int buildingIndex, BuildingAction action)
-    {
-        ActionInfo info = controller.StartAction(buildingIndex, action);
-        string actionName = action == BuildingAction.Produce ? "termelés" : "fejlesztés";
-
-        lastMessage = $"{BaseController.ResourceNames[buildingIndex]}, {actionName}: {GetInfoText(info)}";
-    }
-
     private void OnGUI()
     {
         IResourceWallet wallet = controller.Wallet;
@@ -104,7 +76,7 @@ public class BaseTestInput : MonoBehaviour
 
         BaseData data = controller.Data;
 
-        GUILayout.BeginArea(new Rect(10, 10, 420, 250), GUI.skin.box);
+        GUILayout.BeginArea(new Rect(10, 10, 380, 230), GUI.skin.box);
         GUILayout.Label(GetStateText());
 
         for (int i = 0; i < data.BuildingCount; i++)
@@ -113,7 +85,7 @@ public class BaseTestInput : MonoBehaviour
         }
 
         GUILayout.Label(GetTurretText(data));
-        GUILayout.Label("1-4: termelés, 5-8: fejlesztés, T: torony sebzése, K: leomlás");
+        GUILayout.Label("T: torony sebzése, K: leomlás");
         GUILayout.Label(lastMessage);
         GUILayout.EndArea();
     }
@@ -167,29 +139,5 @@ public class BaseTestInput : MonoBehaviour
         }
 
         return text;
-    }
-
-    private string GetInfoText(ActionInfo info)
-    {
-        switch (info)
-        {
-            case ActionInfo.Started:
-                return "elindult";
-
-            case ActionInfo.ActionRunning:
-                return "ilyen művelet már megy a bázison";
-
-            case ActionInfo.MaxLevelReached:
-                return "elérte a legmagasabb szintet";
-
-            case ActionInfo.NotEnoughConcrete:
-                return "nincs elég beton";
-
-            case ActionInfo.NotAllowed:
-                return "csak játékos bázisán indítható";
-
-            default:
-                return info.ToString();
-        }
     }
 }
