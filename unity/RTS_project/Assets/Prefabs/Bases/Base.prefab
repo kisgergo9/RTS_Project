@@ -370,6 +370,7 @@ Transform:
   - {fileID: 2240830289444297371}
   - {fileID: 4708322242617302801}
   - {fileID: 7742454106685037653}
+  - {fileID: 3080895664290247554}
   m_Father: {fileID: 247171511438741029}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &901771910787502569
@@ -656,6 +657,37 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!1 &1626257818158043222
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3080895664290247554}
+  m_Layer: 0
+  m_Name: Gate
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3080895664290247554
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1626257818158043222}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3.65, y: -1.4, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3259792070732177193}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1707023089857431852
 GameObject:
   m_ObjectHideFlags: 0
@@ -917,6 +949,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5676893161955506789}
   - component: {fileID: 1344740287698896285}
+  - component: {fileID: 1808821998616223106}
   m_Layer: 0
   m_Name: Building
   m_TagString: Untagged
@@ -994,6 +1027,18 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &1808821998616223106
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1772739299633036924}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f4e8ada45a8f234ba92cc57d35de918, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1799280663207886649
 GameObject:
   m_ObjectHideFlags: 0
@@ -5573,6 +5618,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   startingConcrete: 100000
+  startingCoalAndSteel: 1000
   testDamage: 40
 --- !u!114 &7632838429966301062
 MonoBehaviour:
@@ -5608,6 +5654,11 @@ MonoBehaviour:
   - {fileID: 4936044622243499283}
   - {fileID: 3434771917976409414}
   - {fileID: 3597781186369307734}
+  centralView: {fileID: 1808821998616223106}
+  unitSpawn: {fileID: 2240830289444297371}
+  gate: {fileID: 3080895664290247554}
+  groundExit: {fileID: 4708322242617302801}
+  apcExit: {fileID: 7742454106685037653}
 --- !u!114 &4523006571104017657
 MonoBehaviour:
   m_ObjectHideFlags: 0

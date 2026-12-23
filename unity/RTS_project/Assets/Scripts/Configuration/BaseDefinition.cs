@@ -13,6 +13,23 @@ public sealed class BaseDefinition : ScriptableObject
     [Min(0)]
     [SerializeField] private int startingTurretCount = 2;
 
+    [Min(0)]
+    [SerializeField] private int turretCostSteel = 50;
+    [Min(0)]
+    [SerializeField] private int turretBuildTime = 5;
+
+    [Tooltip("Ennyi életet gyógyul másodpercenként a sérült torony játékos bázisán.")]
+    [Min(0)]
+    [SerializeField] private float turretRegenPerSecond = 5f;
+    [Tooltip("Az utolsó sebződés után ennyi másodperccel kezd gyógyulni.")]
+    [Min(0)]
+    [SerializeField] private float turretRegenDelay = 5f;
+    [SerializeField] private Sprite turretIcon;
+
+    [Header("Unit Production")]
+    [Tooltip("A központi épületben gyártható egységek, a gombok sorrendjében.")]
+    [SerializeField] private UnitProductionSettings[] units = Array.Empty<UnitProductionSettings>();
+
     [Header("Buildings")]
     [SerializeField] private int startingLevelPlayer = 1;
     [SerializeField] private int startingLevelOther = 0;
@@ -22,6 +39,12 @@ public sealed class BaseDefinition : ScriptableObject
 
     public GameObjectDefinition Turret => turret;
     public int StartingTurretCount => startingTurretCount;
+    public int TurretCostSteel => turretCostSteel;
+    public int TurretBuildTime => turretBuildTime;
+    public float TurretRegenPerSecond => turretRegenPerSecond;
+    public float TurretRegenDelay => turretRegenDelay;
+    public Sprite TurretIcon => turretIcon;
+    public UnitProductionSettings[] Units => units;
     public int StartingLevelPlayer => startingLevelPlayer;
     public int StartingLevelOther => startingLevelOther;
     public BuildingSettings[] Buildings => buildings;
@@ -38,6 +61,20 @@ public sealed class BaseDefinition : ScriptableObject
         }
     }
 #endif
+}
+
+[Serializable]
+public class UnitProductionSettings
+{
+    public UnitGroupMember prefab;
+
+    public Sprite icon;
+    [Tooltip("Az ikonra rajzolt második kép, pl. a harckocsi tornya. Lehet üres.")]
+    public Sprite iconTop;
+
+    public int costSteel;
+    public int costCoal;
+    public int buildTime;
 }
 
 [Serializable]

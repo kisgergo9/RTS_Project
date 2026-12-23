@@ -42,11 +42,16 @@ public enum ActionInfo
     ActionRunning,
     MaxLevelReached,
     NotEnoughConcrete,
+    NotEnoughResources,
+    MaxTurretsReached,
     NotAllowed
 }
 
 public class BaseData
 {
+    // A központi épület gombjai: 0 = torony, 1-től a BaseDefinition egységei.
+    public const int TurretOption = 0;
+
     private int baseId;
     private BaseOwner owner;
     private BaseDefinition definition;
@@ -62,6 +67,11 @@ public class BaseData
     private int upgradingIndex = -1;
     private float upgradeTimeLeft;
     private float upgradeTimeTotal;
+
+    private int centralOption = -1;
+    private float centralTimeLeft;
+    private float centralTimeTotal;
+    private int finishedUnit = -1;
 
     public int BaseId
     {
@@ -81,6 +91,27 @@ public class BaseData
     public int TurretCount
     {
         get { return turrets.Length; }
+    }
+
+    public int CentralOptionCount
+    {
+        get { return definition.Units.Length + 1; }
+    }
+
+    // A központi épületben most készülő tétel, -1 ha nincs.
+    public int CentralOption
+    {
+        get { return centralOption; }
+    }
+
+    public float CentralTimeLeft
+    {
+        get { return centralTimeLeft; }
+    }
+
+    public float CentralProgress
+    {
+        get { return GetProgress(centralTimeLeft, centralTimeTotal); }
     }
 
     public int ProducingIndex
@@ -166,6 +197,66 @@ public class BaseData
     {
         TickProduction(deltaTime, wallet);
         TickUpgrade(deltaTime);
+        TickCentral(deltaTime);
+        TickRegeneration(deltaTime);
+    }
+
+    public int GetSteelCost(int option)
+    {
+        return option == TurretOption ? definition.TurretCostSteel : definition.Units[option - 1].costSteel;
+    }
+
+    public int GetCoalCost(int option)
+    {
+        return option == TurretOption ? 0 : definition.Units[option - 1].costCoal;
+    }
+
+    // A központi épületben egyszerre egy tétel készülhet, és közben épületet sem lehet fejleszteni.
+    public ActionInfo CheckCentral(int option, IResourceWallet wallet)
+    {
+        if (centralOption >= 0 || upgradingIndex >= 0)
+        {
+            return ActionInfo.ActionRunning;
+        }
+
+        if (option == TurretOption && !HasEmptyTurretSlot())
+        {
+            return ActionInfo.MaxTurretsReached;
+        }
+
+        if (wallet.GetAmount(ResourceType.Steel) < GetSteelCost(option)
+            || wallet.GetAmount(ResourceType.Coal) < GetCoalCost(option))
+        {
+            return ActionInfo.NotEnoughResources;
+        }
+
+        return ActionInfo.Available;
+    }
+
+    public ActionInfo StartCentral(int option, IResourceWallet wallet)
+    {
+        ActionInfo info = CheckCentral(option, wallet);
+
+        if (info != ActionInfo.Available)
+        {
+            return info;
+        }
+
+        wallet.TrySpend(ResourceType.Steel, GetSteelCost(option));
+        wallet.TrySpend(ResourceType.Coal, GetCoalCost(option));
+
+        centralOption = option;
+        centralTimeLeft = option == TurretOption ? definition.TurretBuildTime : definition.Units[option - 1].buildTime;
+        centralTimeTotal = centralTimeLeft;
+        return ActionInfo.Started;
+    }
+
+    // Az elkészült egység sorszáma a BaseDefinition egységei között (egyszer adja vissza), -1 ha nincs.
+    public int TakeFinishedUnit()
+    {
+        int unit = finishedUnit;
+        finishedUnit = -1;
+        return unit;
     }
 
     public int GetProductionAmount(int buildingIndex)
@@ -192,7 +283,7 @@ public class BaseData
             return ActionInfo.MaxLevelReached;
         }
 
-        if (upgradingIndex >= 0)
+        if (upgradingIndex >= 0 || centralOption >= 0)
         {
             return ActionInfo.ActionRunning;
         }
@@ -261,6 +352,74 @@ public class BaseData
 
         EndProduction();
         EndUpgrade();
+        EndCentral();
+        finishedUnit = -1;
+    }
+
+    private bool HasEmptyTurretSlot()
+    {
+        foreach (TurretData turret in turrets)
+        {
+            if (!turret.IsAlive)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Az új torony az első üres helyre kerül.
+    private void BuildTurret()
+    {
+        foreach (TurretData turret in turrets)
+        {
+            if (!turret.IsAlive)
+            {
+                turret.Build(definition.Turret.Fight.HP);
+                return;
+            }
+        }
+    }
+
+    private void TickCentral(float deltaTime)
+    {
+        if (centralOption < 0)
+        {
+            return;
+        }
+
+        centralTimeLeft -= deltaTime;
+
+        if (centralTimeLeft > 0f)
+        {
+            return;
+        }
+
+        if (centralOption == TurretOption)
+        {
+            BuildTurret();
+        }
+        else
+        {
+            finishedUnit = centralOption - 1;
+        }
+
+        EndCentral();
+    }
+
+    // Csak játékos bázisán gyógyulnak a tornyok.
+    private void TickRegeneration(float deltaTime)
+    {
+        if (owner.Type != BaseOwnerType.Player)
+        {
+            return;
+        }
+
+        foreach (TurretData turret in turrets)
+        {
+            turret.Regenerate(deltaTime, definition.TurretRegenPerSecond, definition.TurretRegenDelay, definition.Turret.Fight.HP);
+        }
     }
 
     private bool HasAliveTurret()
@@ -339,6 +498,12 @@ public class BaseData
     {
         upgradingIndex = -1;
         upgradeTimeLeft = 0f;
+    }
+
+    private void EndCentral()
+    {
+        centralOption = -1;
+        centralTimeLeft = 0f;
     }
 
     private static float GetProgress(float timeLeft, float timeTotal)

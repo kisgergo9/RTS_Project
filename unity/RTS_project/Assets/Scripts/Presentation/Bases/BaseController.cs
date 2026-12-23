@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using UnityEngine;
 
 
@@ -13,6 +14,13 @@ public class BaseController : MonoBehaviour
     [SerializeField] private BaseDefinition definition;
     [SerializeField] private BuildingView[] buildingViews;
     [SerializeField] private BaseTurretView[] turretViews;
+    [SerializeField] private CentralBuildingView centralView;
+
+    // Itt jelenik meg az elkészült egység, és innen indul a kijárata felé.
+    [SerializeField] private Transform unitSpawn;
+    [SerializeField] private Transform gate;
+    [SerializeField] private Transform groundExit;
+    [SerializeField] private Transform apcExit;
 
     private BaseData data;
     private IResourceWallet wallet;
@@ -20,6 +28,8 @@ public class BaseController : MonoBehaviour
     public BaseData Data => data;
 
     public BuildingView[] BuildingViews => buildingViews;
+
+    public CentralBuildingView CentralView => centralView;
 
     // A tulajdonos készlete (PlayerState), nem játékos tulajdonú bázison null.
     public IResourceWallet Wallet => wallet;
@@ -127,7 +137,16 @@ public class BaseController : MonoBehaviour
             return;
 
         data.Tick(Time.deltaTime, wallet);
+
+        int finishedUnit = data.TakeFinishedUnit();
+
+        if (finishedUnit >= 0)
+        {
+            SpawnUnit(finishedUnit);
+        }
+
         UpdateBuildingViews();
+        centralView.Show(data, definition, wallet);
         UpdateTurretViews();
     }
 
@@ -146,6 +165,68 @@ public class BaseController : MonoBehaviour
         }
 
         return data.StartAction(buildingIndex, action, wallet);
+    }
+
+    // Torony építése vagy egység gyártása a központi épületben.
+    public ActionInfo StartCentral(int option)
+    {
+        if (data.Owner.Type != BaseOwnerType.Player)
+        {
+            return ActionInfo.NotAllowed;
+        }
+
+        return data.StartCentral(option, wallet);
+    }
+
+    private void SpawnUnit(int unitIndex)
+    {
+        UnitGroupMember prefab = definition.Units[unitIndex].prefab;
+        UnitGroupMember unit = Instantiate(prefab, unitSpawn.position, prefab.transform.rotation);
+        unit.SetOwner(BaseOwnerType.Player, data.Owner.PlayerId);
+
+        // A falakon nincs ütközés, ezért mindenki a kapun (a két fal közti résen) megy ki.
+        Vector2[] route = unit.Type == UnitType.APC
+            ? new Vector2[] { gate.position, apcExit.position }
+            : new Vector2[] { gate.position, apcExit.position, groundExit.position };
+        route[route.Length - 1] = FindFreeSpot(route[route.Length - 1]);
+
+        StartCoroutine(DriveOut(unit, route));
+    }
+
+    // A Spawn pont a bázis mozgást tiltó területén (Blocker) belül van, ahonnan az egység
+    // elakadna, ezért a kijáratig a bázis viszi ki, onnan irányítható szabadon.
+    private IEnumerator DriveOut(UnitGroupMember unit, Vector2[] route)
+    {
+        DirectionalSpriteRenderer hull = unit.GetComponent<DirectionalSpriteRenderer>();
+        float speed = unit.Definition.Movement.MoveSpeed;
+
+        foreach (Vector2 point in route)
+        {
+            if (unit == null)
+            {
+                yield break;
+            }
+
+            Vector2 direction = point - (Vector2)unit.transform.position;
+            hull.SetAngle(Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg);
+
+            while (unit != null && (Vector2)unit.transform.position != point)
+            {
+                unit.transform.position = Vector2.MoveTowards(unit.transform.position, point, speed * Time.deltaTime);
+                yield return null;
+            }
+        }
+    }
+
+    // Ha a kijáratnál már áll egység, az új tőle balra, a bázistól kifelé áll meg.
+    private static Vector2 FindFreeSpot(Vector2 spot)
+    {
+        while (Array.Exists(Physics2D.OverlapCircleAll(spot, 0.4f), hit => hit.GetComponentInParent<UnitGroupMember>() != null))
+        {
+            spot += Vector2.left * 0.8f;
+        }
+
+        return spot;
     }
 
     private void UpdateBuildingViews()

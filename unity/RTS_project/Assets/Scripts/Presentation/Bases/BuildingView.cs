@@ -3,21 +3,19 @@
 [RequireComponent(typeof(SpriteRenderer))]
 public class BuildingView : MonoBehaviour
 {
-    private static readonly Color OutlineColor = new Color32(255, 255, 255, 130);
-    private const float OutlineScale = 1.06f;
     private const float PanelGap = 0.1f;
 
     [SerializeField] private Sprite[] levelSprites;
 
     private SpriteRenderer spriteRenderer;
-    private SpriteRenderer outlineRenderer;
+    private BuildingOutline outline;
     private BuildingInfoPanel infoPanel;
     private int shownLevel = -1;
 
     private void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
-        CreateOutline();
+        outline = new BuildingOutline(spriteRenderer);
     }
 
     // Kattintással kijelölt épület: az ablaka nyitva van, és a soraira lehet kattintani.
@@ -53,7 +51,7 @@ public class BuildingView : MonoBehaviour
         bool upgrading = buildingIndex == data.UpgradingIndex;
         bool visible = IsSelected || producing || upgrading;
 
-        outlineRenderer.enabled = visible;
+        outline.Visible = visible;
         infoPanel.SetVisible(visible);
 
         if (!visible)
@@ -153,25 +151,6 @@ public class BuildingView : MonoBehaviour
 
         shownLevel = level;
         spriteRenderer.sprite = levelSprites[level];
-        outlineRenderer.sprite = levelSprites[level];
-
-        // A nagyítás a sprite közepe körül történjen, ne a pivot körül.
-        outlineRenderer.transform.localPosition = -spriteRenderer.sprite.bounds.center * (OutlineScale - 1f);
-    }
-
-    private void CreateOutline()
-    {
-        Material material = new Material(Shader.Find("RTS/WhiteSilhouette"));
-        material.color = OutlineColor;
-
-        GameObject outlineObject = new GameObject("Outline");
-        outlineObject.transform.SetParent(transform, false);
-        outlineObject.transform.localScale = new Vector3(OutlineScale, OutlineScale, 1f);
-
-        outlineRenderer = outlineObject.AddComponent<SpriteRenderer>();
-        outlineRenderer.material = material;
-        outlineRenderer.sortingLayerID = spriteRenderer.sortingLayerID;
-        outlineRenderer.sortingOrder = spriteRenderer.sortingOrder - 1;
-        outlineRenderer.enabled = false;
+        outline.SetSprite(levelSprites[level]);
     }
 }

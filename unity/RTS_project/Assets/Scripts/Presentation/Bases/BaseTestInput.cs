@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 public class BaseTestInput : MonoBehaviour
 {
     [SerializeField] private int startingConcrete = 100000;
+    [SerializeField] private int startingCoalAndSteel = 1000;
     [SerializeField] private float testDamage = 40f;
 
     private BaseController controller;
@@ -17,10 +18,12 @@ public class BaseTestInput : MonoBehaviour
         controller = GetComponent<BaseController>();
         bootstrapper = FindFirstObjectByType<GameBootstrapper>();
 
-        // A teszthez a tulajdonos játékos készlete kap betont.
+        // A teszthez a tulajdonos játékos készlete kap betont, szenet és acélt.
         if (controller.Wallet != null)
         {
             controller.Wallet.Add(ResourceType.Concrete, startingConcrete);
+            controller.Wallet.Add(ResourceType.Coal, startingCoalAndSteel);
+            controller.Wallet.Add(ResourceType.Steel, startingCoalAndSteel);
         }
     }
 
