@@ -25,6 +25,9 @@ public class BuildingInfoPanel
     private const float PreviewFrameSize = 0.8f;
     private const float PreviewSize = 0.62f;
 
+    private const float ButtonPadding = 0.06f;
+    private const float ButtonHeight = 0.4f;
+
     private static readonly Color FrameColor = new Color32(120, 120, 120, 200);
     private static readonly Color BackgroundColor = new Color32(0, 0, 0, 170);
     private static readonly Color BarBackColor = new Color32(60, 60, 60, 255);
@@ -32,6 +35,7 @@ public class BuildingInfoPanel
     private static readonly Color UpgradeBarColor = new Color32(240, 190, 60, 255);
     private static readonly Color LabelColor = new Color32(215, 220, 205, 255);
     private static readonly Color IdleColor = new Color32(120, 128, 115, 255);
+    private static readonly Color ButtonColor = new Color32(95, 115, 80, 200);
 
     private static Sprite whiteSprite;
 
@@ -40,6 +44,8 @@ public class BuildingInfoPanel
         public TMP_Text label;
         public TMP_Text time;
         public SpriteRenderer fill;
+        public SpriteRenderer button;
+        public float centerY;
         public float barY;
     }
 
@@ -103,29 +109,38 @@ public class BuildingInfoPanel
         SetText(levelText, $"{level}. szint");
     }
 
-    public void SetProduction(bool active, int secondsLeft, float progress)
+    public void SetRow(BuildingAction action, string label, string info, float progress, bool clickable)
     {
-        SetRow(productionRow, active, "Termelés", "Termelés: szabad", secondsLeft, progress);
-    }
+        Row row = GetRow(action);
 
-    public void SetUpgrade(bool active, int targetLevel, int secondsLeft, float progress, Sprite targetSprite)
-    {
-        SetRow(upgradeRow, active, $"Fejlesztés: {targetLevel}. szint", "Fejlesztés: szabad", secondsLeft, progress);
-        SetPreview(active ? targetSprite : null);
-    }
+        SetText(row.label, label);
+        SetText(row.time, info);
+        row.label.color = clickable || progress > 0f ? LabelColor : IdleColor;
+        row.button.enabled = clickable;
 
-    private void SetRow(Row row, bool active, string activeLabel, string idleLabel, int secondsLeft, float progress)
-    {
-        SetText(row.label, active ? activeLabel : idleLabel);
-        SetText(row.time, active ? $"{secondsLeft} mp" : "");
-        row.label.color = active ? LabelColor : IdleColor;
-
-        float fillWidth = active ? rowWidth * Mathf.Clamp01(progress) : 0f;
+        float fillWidth = rowWidth * Mathf.Clamp01(progress);
         row.fill.transform.localScale = new Vector3(fillWidth, BarHeight, 1f);
         row.fill.transform.localPosition = new Vector3(contentLeft + fillWidth / 2f, row.barY, 0f);
     }
 
-    private void SetPreview(Sprite sprite)
+    // A pont világkoordinátában van.
+    public bool Contains(Vector2 point)
+    {
+        Vector3 local = root.transform.InverseTransformPoint(point);
+        return root.activeSelf && Mathf.Abs(local.x) <= Width / 2f && Mathf.Abs(local.y) <= Height / 2f;
+    }
+
+    public bool RowContains(BuildingAction action, Vector2 point)
+    {
+        Vector3 local = root.transform.InverseTransformPoint(point);
+
+        return root.activeSelf
+            && local.x >= contentLeft - ButtonPadding
+            && local.x <= contentRight + ButtonPadding
+            && Mathf.Abs(local.y - GetRow(action).centerY) <= ButtonHeight / 2f;
+    }
+
+    public void SetPreview(Sprite sprite)
     {
         previewRoot.SetActive(sprite != null);
 
@@ -140,6 +155,11 @@ public class BuildingInfoPanel
         previewRenderer.transform.localScale = new Vector3(scale, scale, 1f);
     }
 
+    private Row GetRow(BuildingAction action)
+    {
+        return action == BuildingAction.Produce ? productionRow : upgradeRow;
+    }
+
     private static void SetText(TMP_Text text, string value)
     {
         if (text.text != value)
@@ -152,12 +172,14 @@ public class BuildingInfoPanel
     {
         Row row = new Row();
         row.barY = barY;
+        row.centerY = (labelY + barY) / 2f + ButtonPadding / 2f;
+        row.button = CreateBox(name + "Button", contentLeft + rowWidth / 2f, row.centerY, rowWidth + 2f * ButtonPadding, ButtonHeight, ButtonColor, sortingLayerId, order + 2);
         row.label = CreateText(name + "Label", contentLeft, labelY, rowWidth, RowFontSize, false, FontStyles.Normal, sortingLayerId, order + 4);
         row.time = CreateText(name + "Time", contentRight, labelY, rowWidth, RowFontSize, true, FontStyles.Bold, sortingLayerId, order + 4);
         row.time.color = Color.white;
 
-        CreateBox(name + "BarBack", contentLeft + rowWidth / 2f, barY, rowWidth, BarHeight, BarBackColor, sortingLayerId, order + 2);
-        row.fill = CreateBox(name + "BarFill", contentLeft, barY, 0f, BarHeight, barColor, sortingLayerId, order + 3);
+        CreateBox(name + "BarBack", contentLeft + rowWidth / 2f, barY, rowWidth, BarHeight, BarBackColor, sortingLayerId, order + 3);
+        row.fill = CreateBox(name + "BarFill", contentLeft, barY, 0f, BarHeight, barColor, sortingLayerId, order + 4);
 
         return row;
     }

@@ -19,6 +19,8 @@ public class BaseController : MonoBehaviour
 
     public BaseData Data => data;
 
+    public BuildingView[] BuildingViews => buildingViews;
+
     // A tulajdonos készlete (PlayerState), nem játékos tulajdonú bázison null.
     public IResourceWallet Wallet => wallet;
 
@@ -154,7 +156,7 @@ public class BaseController : MonoBehaviour
         {
             if (buildingViews[i] != null)
             {
-                buildingViews[i].Show(data, i);
+                buildingViews[i].Show(data, i, wallet);
             }
         }
     }

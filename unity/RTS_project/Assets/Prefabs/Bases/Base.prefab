@@ -5528,6 +5528,7 @@ GameObject:
   - component: {fileID: 4984294598619664000}
   - component: {fileID: 7632838429966301062}
   - component: {fileID: 4523006571104017657}
+  - component: {fileID: 7591535420461729434}
   m_Layer: 0
   m_Name: Base
   m_TagString: Untagged
@@ -5625,6 +5626,18 @@ MonoBehaviour:
   ownFlagState: FlagClothAnim
   enemyFlagState: FlagClothEnemy
   yellowFlagState: FlagClothYellow
+--- !u!114 &7591535420461729434
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8312815208572276308}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f45458b1c7bd66745a951b93c20fb12a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &8332189131486892460
 GameObject:
   m_ObjectHideFlags: 0

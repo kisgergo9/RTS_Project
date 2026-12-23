@@ -25,6 +25,15 @@ public class BaseOwnerView : MonoBehaviour
         shownOwner = null;
     }
 
+    public bool IsOwnedByLocalPlayer
+    {
+        get
+        {
+            BaseOwner owner = controller.Data.Owner;
+            return owner.Type == BaseOwnerType.Player && owner.PlayerId == localPlayerId;
+        }
+    }
+
     private void Awake()
     {
         controller = GetComponent<BaseController>();

@@ -20,7 +20,26 @@ public class BuildingView : MonoBehaviour
         CreateOutline();
     }
 
-    public void Show(BaseData data, int buildingIndex)
+    // Kattintással kijelölt épület: az ablaka nyitva van, és a soraira lehet kattintani.
+    public bool IsSelected { get; set; }
+
+    public bool ContainsBuilding(Vector2 point)
+    {
+        Bounds bounds = spriteRenderer.bounds;
+        return bounds.Contains(new Vector3(point.x, point.y, bounds.center.z));
+    }
+
+    public bool PanelContains(Vector2 point)
+    {
+        return infoPanel != null && infoPanel.Contains(point);
+    }
+
+    public bool ButtonContains(BuildingAction action, Vector2 point)
+    {
+        return infoPanel != null && infoPanel.RowContains(action, point);
+    }
+
+    public void Show(BaseData data, int buildingIndex, IResourceWallet wallet)
     {
         int level = data.GetLevel(buildingIndex);
         SetLevel(level);
@@ -32,23 +51,87 @@ public class BuildingView : MonoBehaviour
 
         bool producing = buildingIndex == data.ProducingIndex;
         bool upgrading = buildingIndex == data.UpgradingIndex;
+        bool visible = IsSelected || producing || upgrading;
 
-        outlineRenderer.enabled = producing || upgrading;
-        infoPanel.SetVisible(producing || upgrading);
+        outlineRenderer.enabled = visible;
+        infoPanel.SetVisible(visible);
 
-        if (!producing && !upgrading)
+        if (!visible)
         {
             return;
         }
 
-        int targetLevel = level + 1;
-
         Bounds bounds = spriteRenderer.sprite.bounds;
         infoPanel.SetPosition(new Vector2(bounds.center.x, bounds.max.y), PanelGap);
-
         infoPanel.SetLevel(level);
-        infoPanel.SetProduction(producing, Mathf.CeilToInt(data.ProductionTimeLeft), data.ProductionProgress);
-        infoPanel.SetUpgrade(upgrading, targetLevel, Mathf.CeilToInt(data.UpgradeTimeLeft), data.UpgradeProgress, GetSprite(targetLevel));
+
+        ShowProductionRow(data, buildingIndex, wallet);
+        ShowUpgradeRow(data, buildingIndex, wallet);
+
+        bool showPreview = upgrading || IsSelected;
+        infoPanel.SetPreview(showPreview ? GetSprite(level + 1) : null);
+    }
+
+    private void ShowProductionRow(BaseData data, int buildingIndex, IResourceWallet wallet)
+    {
+        if (buildingIndex == data.ProducingIndex)
+        {
+            infoPanel.SetRow(BuildingAction.Produce, "Termelés", $"{Mathf.CeilToInt(data.ProductionTimeLeft)} mp", data.ProductionProgress, false);
+        }
+        else if (!IsSelected)
+        {
+            infoPanel.SetRow(BuildingAction.Produce, "Termelés: szabad", "", 0f, false);
+        }
+        else if (data.CheckAction(buildingIndex, BuildingAction.Produce, wallet) == ActionInfo.Available)
+        {
+            infoPanel.SetRow(BuildingAction.Produce, "Termelés indítása", $"+{data.GetProductionAmount(buildingIndex)}", 0f, true);
+        }
+        else
+        {
+            infoPanel.SetRow(BuildingAction.Produce, "Termelés: foglalt", "", 0f, false);
+        }
+    }
+
+    private void ShowUpgradeRow(BaseData data, int buildingIndex, IResourceWallet wallet)
+    {
+        int targetLevel = data.GetLevel(buildingIndex) + 1;
+        string label = "Fejlesztés: szabad";
+        string info = "";
+        float progress = 0f;
+        bool clickable = false;
+
+        if (buildingIndex == data.UpgradingIndex)
+        {
+            label = $"Fejlesztés: {targetLevel}. szint";
+            info = $"{Mathf.CeilToInt(data.UpgradeTimeLeft)} mp";
+            progress = data.UpgradeProgress;
+        }
+        else if (IsSelected)
+        {
+            switch (data.CheckAction(buildingIndex, BuildingAction.Upgrade, wallet))
+            {
+                case ActionInfo.Available:
+                    label = $"Fejlesztés: {targetLevel}. szint";
+                    info = $"{data.GetUpgradeCost(buildingIndex)} beton";
+                    clickable = true;
+                    break;
+
+                case ActionInfo.NotEnoughConcrete:
+                    label = "Nincs elég beton";
+                    info = $"{data.GetUpgradeCost(buildingIndex)} beton";
+                    break;
+
+                case ActionInfo.MaxLevelReached:
+                    label = "Legmagasabb szint";
+                    break;
+
+                default:
+                    label = "Fejlesztés: foglalt";
+                    break;
+            }
+        }
+
+        infoPanel.SetRow(BuildingAction.Upgrade, label, info, progress, clickable);
     }
 
     private Sprite GetSprite(int level)

@@ -37,6 +37,7 @@ public enum BuildingAction
 
 public enum ActionInfo
 {
+    Available,
     Started,
     ActionRunning,
     MaxLevelReached,
@@ -167,19 +168,62 @@ public class BaseData
         TickUpgrade(deltaTime);
     }
 
+    public int GetProductionAmount(int buildingIndex)
+    {
+        return definition.Buildings[buildingIndex].productionAmountByLevel[levels[buildingIndex]];
+    }
+
+    // A következő szint ára betonban. Csak akkor hívható, ha az épület még fejleszthető.
+    public int GetUpgradeCost(int buildingIndex)
+    {
+        return definition.Buildings[buildingIndex].upgradeCostConcreteByLevel[levels[buildingIndex] + 1];
+    }
+
+    // Available, ha a művelet elindítható, különben az ok, amiért nem.
+    public ActionInfo CheckAction(int buildingIndex, BuildingAction action, IResourceWallet wallet)
+    {
+        if (action == BuildingAction.Produce)
+        {
+            return producingIndex >= 0 ? ActionInfo.ActionRunning : ActionInfo.Available;
+        }
+
+        if (levels[buildingIndex] + 1 >= BuildingSettings.LevelCount)
+        {
+            return ActionInfo.MaxLevelReached;
+        }
+
+        if (upgradingIndex >= 0)
+        {
+            return ActionInfo.ActionRunning;
+        }
+
+        if (wallet.GetAmount(ResourceType.Concrete) < GetUpgradeCost(buildingIndex))
+        {
+            return ActionInfo.NotEnoughConcrete;
+        }
+
+        return ActionInfo.Available;
+    }
+
     public ActionInfo StartAction(int buildingIndex, BuildingAction action, IResourceWallet wallet)
     {
-        switch (action)
+        ActionInfo info = CheckAction(buildingIndex, action, wallet);
+
+        if (info != ActionInfo.Available)
         {
-            case BuildingAction.Produce:
-                return StartProduction(buildingIndex);
-
-            case BuildingAction.Upgrade:
-                return StartUpgrade(buildingIndex, wallet);
-
-            default:
-                throw new ArgumentOutOfRangeException(nameof(action));
+            return info;
         }
+
+        if (action == BuildingAction.Produce)
+        {
+            StartProduction(buildingIndex);
+        }
+        else
+        {
+            StartUpgrade(buildingIndex, wallet);
+        }
+
+        return ActionInfo.Started;
     }
 
     // Az utolsó élő torony elestekor a fal leomlik.
@@ -264,47 +308,25 @@ public class BaseData
         }
     }
 
-    private ActionInfo StartProduction(int buildingIndex)
+    private void StartProduction(int buildingIndex)
     {
-        if (producingIndex >= 0)
-        {
-            return ActionInfo.ActionRunning;
-        }
-
         BuildingSettings building = definition.Buildings[buildingIndex];
-        int level = levels[buildingIndex];
 
         producingIndex = buildingIndex;
-        productionTimeLeft = building.productionTimeByLevel[level];
+        productionTimeLeft = building.productionTimeByLevel[levels[buildingIndex]];
         productionTimeTotal = productionTimeLeft;
-        productionReward = building.productionAmountByLevel[level];
-        return ActionInfo.Started;
+        productionReward = GetProductionAmount(buildingIndex);
     }
 
-    private ActionInfo StartUpgrade(int buildingIndex, IResourceWallet wallet)
+    private void StartUpgrade(int buildingIndex, IResourceWallet wallet)
     {
-        if (upgradingIndex >= 0)
-        {
-            return ActionInfo.ActionRunning;
-        }
-
         BuildingSettings building = definition.Buildings[buildingIndex];
-        int targetLevel = levels[buildingIndex] + 1;
 
-        if (targetLevel >= building.upgradeCostConcreteByLevel.Length)
-        {
-            return ActionInfo.MaxLevelReached;
-        }
-
-        if (!wallet.TrySpend(ResourceType.Concrete, building.upgradeCostConcreteByLevel[targetLevel]))
-        {
-            return ActionInfo.NotEnoughConcrete;
-        }
+        wallet.TrySpend(ResourceType.Concrete, GetUpgradeCost(buildingIndex));
 
         upgradingIndex = buildingIndex;
-        upgradeTimeLeft = building.upgradeTimeByLevel[targetLevel];
+        upgradeTimeLeft = building.upgradeTimeByLevel[levels[buildingIndex] + 1];
         upgradeTimeTotal = upgradeTimeLeft;
-        return ActionInfo.Started;
     }
 
     private void EndProduction()
