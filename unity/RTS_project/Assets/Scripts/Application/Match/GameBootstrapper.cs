@@ -171,9 +171,6 @@ public sealed class GameBootstrapper : MonoBehaviour
             baseController.InitializeFromSceneConfiguration(
                 State.Players);
 
-            if (baseController.TryGetComponent(out BaseOwnerView ownerView))
-                ownerView.SetLocalPlayer(localPlayerId);
-
             State.RegisterBase(baseController.Data);
         }
     }
