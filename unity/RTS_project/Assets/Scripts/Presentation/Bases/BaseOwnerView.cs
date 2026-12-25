@@ -6,26 +6,30 @@ public class BaseOwnerView : MonoBehaviour
 {
     [SerializeField] private Animator clothAnimator;
     [SerializeField] private GameObject wall;
+    [SerializeField] private GameObject upgradedWall;
     [SerializeField] private TMP_Text ownerText;
 
-    // A Cloth.controller állapotainak nevei.
     [SerializeField] private string ownFlagState = "FlagClothAnim";
     [SerializeField] private string enemyFlagState = "FlagClothEnemy";
     [SerializeField] private string yellowFlagState = "FlagClothYellow";
 
-    // IDEIGLENES: a helyi játékos azonosítója (később a játék adja meg).
-    [SerializeField] private int localPlayerId;
-
     private BaseController controller;
     private BaseOwner shownOwner;
+    private int localPlayerId;
 
-    // A helyi játékos beállítása futás közben (generált világban a
-    // GameBootstrapper adja meg, amíg nincs hálózat). A zászló a következő
-    // Update-ben frissül.
     public void SetLocalPlayer(int playerId)
     {
         localPlayerId = playerId;
         shownOwner = null;
+    }
+
+    public bool IsOwnedByLocalPlayer
+    {
+        get
+        {
+            BaseOwner owner = controller.Data.Owner;
+            return owner.Type == BaseOwnerType.Player && owner.PlayerId == localPlayerId;
+        }
     }
 
     private void Awake()
@@ -37,6 +41,8 @@ public class BaseOwnerView : MonoBehaviour
     {
         BaseOwner owner = controller.Data.Owner;
 
+        ShowWall(owner);
+
         if (owner == shownOwner)
         {
             return;
@@ -45,7 +51,6 @@ public class BaseOwnerView : MonoBehaviour
         shownOwner = owner;
 
         ShowFlag(owner);
-        ShowWall(owner);
         ShowOwnerText(owner);
     }
 
@@ -64,7 +69,6 @@ public class BaseOwnerView : MonoBehaviour
                 break;
         }
 
-        // Gazdátlan bázison nincs zászló.
         clothAnimator.gameObject.SetActive(state != null);
 
         if (state != null)
@@ -76,7 +80,10 @@ public class BaseOwnerView : MonoBehaviour
     // Gazdátlan bázison nincs fal.
     private void ShowWall(BaseOwner owner)
     {
-        wall.SetActive(owner.Type != BaseOwnerType.None);
+        bool hasWall = owner.Type != BaseOwnerType.None;
+
+        wall.SetActive(hasWall && !controller.Data.WallUpgraded);
+        upgradedWall.SetActive(hasWall && controller.Data.WallUpgraded);
     }
 
     private void ShowOwnerText(BaseOwner owner)

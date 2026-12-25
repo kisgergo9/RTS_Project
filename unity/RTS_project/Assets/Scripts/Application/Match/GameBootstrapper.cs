@@ -92,6 +92,10 @@ public sealed class GameBootstrapper : MonoBehaviour
     private void Awake()
     {
 		_registrar = GetComponent<GameObjectRegistrar>();
+
+        if (_registrar == null)
+            _registrar = gameObject.AddComponent<GameObjectRegistrar>();
+
         Initialize();
     }
 

@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 995ca79265099e84080417374ce8098b, type: 3}
+  m_Name: BaseDefinition
+  m_EditorClassIdentifier: 
+  turret: {fileID: 11400000, guid: 5b98ede1508bcb448b06cb93678d729c, type: 2}
+  startingTurretCount: 2
+  turretCostSteel: 50
+  turretBuildTime: 5
+  turretRegenPerSecond: 5
+  turretRegenDelay: 5
+  turretIcon: {fileID: -3255897101563602938, guid: 14422215205083647a23d51991ee85d4, type: 3}
+  wallUpgradeCostCoal: 500
+  wallUpgradeTime: 30
+  wallDamageMultiplier: 0.5
+  wallIcon: {fileID: 6246843089809135472, guid: af27c026e87fe1d4b8d66414c1f056cc, type: 3}
+  units:
+  - prefab: {fileID: 8734295922587518796, guid: 4a17ec56fd892df4b87666fa744dd9e0, type: 3}
+    icon: {fileID: -351700239048426071, guid: 8049d35adb8ad7849984d92be174f73b, type: 3}
+    iconTop: {fileID: 3253406169980327074, guid: fd637b65e6529754b954515c95096690, type: 3}
+    costSteel: 40
+    costCoal: 20
+    buildTime: 4
+  - prefab: {fileID: 8734295922587518796, guid: eac4646ba6585434b86860b05b5d20f6, type: 3}
+    icon: {fileID: -3379139086266995357, guid: b4ca3983e3e8db14db358a6733581061, type: 3}
+    iconTop: {fileID: 6819014016289350769, guid: 0d93d6b2930a4cd489e6a93a01551839, type: 3}
+    costSteel: 60
+    costCoal: 30
+    buildTime: 5
+  - prefab: {fileID: 8734295922587518796, guid: fe1984838e3411447bd271adcffda5da, type: 3}
+    icon: {fileID: -6343791586881230033, guid: 2db02f902465aca4ebc2a630e1431755, type: 3}
+    iconTop: {fileID: -8805896484175565390, guid: 5dde903f8f760554ba1e178839499a3a, type: 3}
+    costSteel: 100
+    costCoal: 50
+    buildTime: 8
+  - prefab: {fileID: 2331125065565859095, guid: 32c9527e2bd68ef41a8dd3bc894ebede, type: 3}
+    icon: {fileID: 5019247915083799665, guid: 673f880e6e8f66e4e9c960d86f5b7020, type: 3}
+    iconTop: {fileID: 551910412934369615, guid: 54efe4a3b435fb040a17fe5b3c9be1fa, type: 3}
+    costSteel: 200
+    costCoal: 120
+    buildTime: 14
+  - prefab: {fileID: 6662109194985573300, guid: 3640b00edcacb7543b70d6ef7b76ed5d, type: 3}
+    icon: {fileID: -3817457603164488746, guid: 3c21baf0ad281d44280cc05f1315294b, type: 3}
+    iconTop: {fileID: 3952277830531199960, guid: 1e31cbf7dc242474fb4d0057df39ce34, type: 3}
+    costSteel: 130
+    costCoal: 70
+    buildTime: 10
+  - prefab: {fileID: 8734295922587518796, guid: 3bef9e4349e386240aace35f7f0b7296, type: 3}
+    icon: {fileID: 5659106377724864569, guid: 17ed4085b11406847b5228c338369ad5, type: 3}
+    iconTop: {fileID: 3881614512684803204, guid: 5f23128a3ea66b74d912eff51fe21f3c, type: 3}
+    costSteel: 150
+    costCoal: 80
+    buildTime: 11
+  - prefab: {fileID: 8734295922587518796, guid: 90e2a921f6f5e1b448923f00a32cb472, type: 3}
+    icon: {fileID: 3078528246646173966, guid: 610c55fc8c349834e9f2b135913a8280, type: 3}
+    iconTop: {fileID: 695586699366790016, guid: 71c3b1292055ce9499fcd0661081f3b3, type: 3}
+    costSteel: 220
+    costCoal: 130
+    buildTime: 15
+  - prefab: {fileID: 4651046706963432585, guid: d90e004f413968d46854c263bbeb6627, type: 3}
+    icon: {fileID: -5562898700917560935, guid: b3f28c21b19dc4c4589c8491d67b0c36, type: 3}
+    iconTop: {fileID: 0}
+    costSteel: 150
+    costCoal: 100
+    buildTime: 10
+  startingLevelPlayer: 1
+  startingLevelOther: 0
+  buildings:
+  - name: CoalBuilding
+    productionAmountByLevel: 0000000064000000c80000002c01000090010000f401000058020000bc02000020030000e8030000
+    productionTimeByLevel: 00000000060000000600000006000000060000000600000006000000060000000600000006000000
+    upgradeCostConcreteByLevel: 0000000064000000c80000002c01000090010000f401000058020000bc0200002003000084030000
+    upgradeTimeByLevel: 00000000010000000100000001000000010000000100000001000000010000000100000001000000
+  - name: SteelBuilding
+    productionAmountByLevel: 0000000064000000c80000002c01000090010000f401000058020000bc02000020030000e8030000
+    productionTimeByLevel: 00000000060000000600000006000000060000000600000006000000060000000600000006000000
+    upgradeCostConcreteByLevel: 0000000064000000c80000002c01000090010000f401000058020000bc0200002003000084030000
+    upgradeTimeByLevel: 00000000010000000100000001000000010000000100000001000000010000000100000001000000
+  - name: OilBuilding
+    productionAmountByLevel: 0000000064000000c80000002c01000090010000f401000058020000bc02000020030000e8030000
+    productionTimeByLevel: 00000000060000000600000006000000060000000600000006000000060000000600000006000000
+    upgradeCostConcreteByLevel: 0000000064000000c80000002c01000090010000f401000058020000bc0200002003000084030000
+    upgradeTimeByLevel: 00000000010000000100000001000000010000000100000001000000010000000100000001000000
+  - name: ConcreteBuilding
+    productionAmountByLevel: 0000000064000000c80000002c01000090010000f401000058020000bc02000020030000e8030000
+    productionTimeByLevel: 00000000060000000600000006000000060000000600000006000000060000000600000006000000
+    upgradeCostConcreteByLevel: 0000000064000000c80000002c01000090010000f401000058020000bc0200002003000084030000
+    upgradeTimeByLevel: 00000000010000000100000001000000010000000100000001000000010000000100000001000000
