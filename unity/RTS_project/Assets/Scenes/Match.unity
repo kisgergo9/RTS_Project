@@ -367,6 +367,7 @@ GameObject:
   - component: {fileID: 1252502136}
   - component: {fileID: 1252502135}
   - component: {fileID: 1252502134}
+  - component: {fileID: 1252502138}
   m_Layer: 0
   m_Name: World
   m_TagString: Untagged
@@ -392,6 +393,16 @@ MonoBehaviour:
   worldGeneration: {fileID: 1252502135}
   worldBuilder: {fileID: 1252502136}
   localPlayerId: 1
+  gameObjectDefinitions:
+  - {fileID: 11400000, guid: f381738a04ec9e24f92fc270e8587357, type: 2}
+  - {fileID: 11400000, guid: c27b80b87d8b76f449988173381ba7f9, type: 2}
+  - {fileID: 11400000, guid: 9161b3f88f621814ea05a1ee98ed619f, type: 2}
+  - {fileID: 11400000, guid: 3ba72054c374ebb4a8c079f04949cb38, type: 2}
+  - {fileID: 11400000, guid: 8d234d5b7f27b5e45a91df7f89202361, type: 2}
+  - {fileID: 11400000, guid: 9c49ca29c4545564fbbbb96164eb5cda, type: 2}
+  - {fileID: 11400000, guid: 69c7016f65eeeb34dac11f9659246f2a, type: 2}
+  - {fileID: 11400000, guid: b2490fab85fa2c6438a2eea9eaeda65b, type: 2}
+  - {fileID: 11400000, guid: 5b98ede1508bcb448b06cb93678d729c, type: 2}
 --- !u!114 &1252502135
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -445,6 +456,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1252502138
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1252502133}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1082cf7c086d2cd48b2973db5312bfea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1304064757
 GameObject:
   m_ObjectHideFlags: 0
