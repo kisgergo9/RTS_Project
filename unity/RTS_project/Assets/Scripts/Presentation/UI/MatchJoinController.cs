@@ -1,12 +1,31 @@
+using System.Collections.Generic;
+using System.Net.Sockets;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// A csatlakozási képernyő: a host IP-címe, Csatlakozás és Vissza gomb.
+// A csatlakozási képernyő: a hálózaton talált lobbyk, a host IP-címe, Csatlakozás és Vissza gomb.
 [DisallowMultipleComponent]
 public sealed class MatchJoinController : MonoBehaviour
 {
+    [Header("LAN-felderítés")]
+    [Tooltip("Ide kerülnek a talált lobbyk gombjai.")]
+    [SerializeField]
+    private RectTransform lanLobbyList;
+
+    [Tooltip("Inaktív mintagomb, ebből készül a lobbyk gombja.")]
+    [SerializeField]
+    private Button lanLobbyTemplate;
+
+    [SerializeField]
+    private TMP_Text lanStatusText;
+
+    [Tooltip("Ennyi ideig \"Keresés…\" a felirat, utána \"Nincs nyitott lobby\".")]
+    [SerializeField, Min(0f)]
+    private float searchingSeconds = 2f;
+
+    [Header("Kézi csatlakozás")]
     [SerializeField]
     private TMP_InputField addressInput;
 
@@ -27,6 +46,9 @@ public sealed class MatchJoinController : MonoBehaviour
     private string mainMenuSceneName = "MainMenu";
 
     private bool _connecting;
+    private LanDiscoveryBrowser _browser;
+    private float _searchStarted;
+    private readonly List<Button> _lobbyButtons = new List<Button>();
 
     private void Awake()
     {
@@ -45,6 +67,8 @@ public sealed class MatchJoinController : MonoBehaviour
 
         if (backButton != null)
             backButton.onClick.AddListener(OnBackClicked);
+
+        StartBrowsing();
     }
 
     private void OnDisable()
@@ -56,6 +80,109 @@ public sealed class MatchJoinController : MonoBehaviour
             backButton.onClick.RemoveListener(OnBackClicked);
 
         StopListening();
+        StopBrowsing();
+    }
+
+    private void Update()
+    {
+        if (_browser == null)
+            return;
+
+        if (_browser.Poll(Time.realtimeSinceStartup))
+            RebuildLobbyList();
+
+        if (_browser.Lobbies.Count == 0)
+        {
+            SetLanStatus(Time.realtimeSinceStartup - _searchStarted < searchingSeconds
+                ? "Keresés…"
+                : "Nincs nyitott lobby a hálózaton.");
+        }
+    }
+
+    // A lobby gombja: a címet beírja a mezőbe, és csatlakozik.
+    public void JoinLanLobby(LanLobby lobby)
+    {
+        if (lobby == null || lobby.Info.IsFull || _connecting)
+            return;
+
+        if (addressInput != null)
+        {
+            addressInput.text = lobby.Info.Port == NetworkSession.DefaultPort
+                ? lobby.Address
+                : $"{lobby.Address}:{lobby.Info.Port}";
+        }
+
+        OnConnectClicked();
+    }
+
+    public static string FormatLobby(LanLobby lobby)
+    {
+        LanLobbyInfo info = lobby.Info;
+        string name = string.IsNullOrWhiteSpace(info.HostName) ? "Ismeretlen host" : info.HostName;
+        string state = info.IsFull ? "megtelt" : $"{info.OccupiedSlots}/{info.SlotCount} játékos";
+        return $"{name} lobbyja – {state} – {lobby.Address}";
+    }
+
+    private void StartBrowsing()
+    {
+        StopBrowsing();
+
+        try
+        {
+            _browser = new LanDiscoveryBrowser();
+        }
+        catch (SocketException exception)
+        {
+            Debug.LogWarning($"A LAN-felderítés nem indult el: {exception.Message}", this);
+            SetLanStatus("A hálózati keresés nem érhető el, add meg a host IP-címét.");
+            return;
+        }
+
+        _searchStarted = Time.realtimeSinceStartup;
+        RebuildLobbyList();
+    }
+
+    private void StopBrowsing()
+    {
+        _browser?.Dispose();
+        _browser = null;
+    }
+
+    private void RebuildLobbyList()
+    {
+        foreach (Button button in _lobbyButtons)
+        {
+            if (button != null)
+                Destroy(button.gameObject);
+        }
+
+        _lobbyButtons.Clear();
+
+        if (_browser == null || lanLobbyList == null || lanLobbyTemplate == null)
+            return;
+
+        foreach (LanLobby lobby in _browser.Lobbies)
+        {
+            Button button = Instantiate(lanLobbyTemplate, lanLobbyList);
+            button.gameObject.SetActive(true);
+            button.interactable = !lobby.Info.IsFull && !_connecting;
+            button.GetComponentInChildren<TMP_Text>().text = FormatLobby(lobby);
+
+            LanLobby target = lobby;
+            button.onClick.AddListener(() => JoinLanLobby(target));
+            _lobbyButtons.Add(button);
+        }
+
+        SetLanStatus(_browser.Lobbies.Count > 0 ? string.Empty : "Keresés…");
+
+        if (lanStatusText != null)
+            lanStatusText.gameObject.SetActive(_browser.Lobbies.Count == 0);
+    }
+
+    private void SetLanStatus(string message)
+    {
+        if (lanStatusText != null)
+            lanStatusText.text = message;
     }
 
     public void OnConnectClicked()
@@ -83,6 +210,8 @@ public sealed class MatchJoinController : MonoBehaviour
 
         if (connectButton != null)
             connectButton.interactable = false;
+
+        RebuildLobbyList();
 
         SetStatus($"Csatlakozás: {host}:{port}…");
     }
@@ -132,6 +261,8 @@ public sealed class MatchJoinController : MonoBehaviour
 
         if (connectButton != null)
             connectButton.interactable = true;
+
+        RebuildLobbyList();
 
         SetStatus(reason == LobbyNetwork.ConnectionLostReason
             ? "Nem sikerült csatlakozni. Ellenőrizd a címet, és hogy a host lobbyja nyitva van-e."
