@@ -159,6 +159,30 @@ public sealed class LanDiscoveryTests
     }
 
     [Test]
+    public void Poll_AfterDispose_DoesNothing()
+    {
+        Assert.IsTrue(LanDiscoveryResponder.TryStart(() => Info("Host"), out LanDiscoveryResponder responder, out string error, TestPort), error);
+        LanDiscoveryBrowser browser = new LanDiscoveryBrowser(TestPort, new[] { IPAddress.Loopback });
+
+        responder.Dispose();
+        browser.Dispose();
+
+        Assert.DoesNotThrow(() => responder.Poll());
+        Assert.DoesNotThrow(() => browser.Poll(0f));
+    }
+
+    [Test]
+    public void FormatLobby_ShowsNameStateAndAddress()
+    {
+        Assert.AreEqual("Játékos 1 lobbyja – 1/3 játékos – 192.168.0.12",
+            MatchJoinController.FormatLobby(new LanLobby("192.168.0.12", new LanLobbyInfo(1, "Játékos 1", 7777, 1, 3), 0f)));
+        Assert.AreEqual("Játékos 1 lobbyja – megtelt – 192.168.0.12",
+            MatchJoinController.FormatLobby(new LanLobby("192.168.0.12", new LanLobbyInfo(1, "Játékos 1", 7777, 3, 3), 0f)));
+        Assert.AreEqual("Ismeretlen host lobbyja – 1/2 játékos – 10.0.0.5",
+            MatchJoinController.FormatLobby(new LanLobby("10.0.0.5", new LanLobbyInfo(1, "", 7777, 1, 2), 0f)));
+    }
+
+    [Test]
     public void CreateDiscoveryInfo_ReflectsLobbyState()
     {
         LobbyState lobby = new LobbyState(

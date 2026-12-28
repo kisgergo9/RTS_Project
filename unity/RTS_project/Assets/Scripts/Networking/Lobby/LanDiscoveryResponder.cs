@@ -82,6 +82,10 @@ internal static class LanDiscoverySockets
         data = null;
         sender = null;
 
+        // Bezárt kapcsolatnál a Unity NullReferenceExceptiont dobna.
+        if (socket.Client == null)
+            return false;
+
         for (int attempt = 0; attempt < 64; attempt++)
         {
             try
@@ -109,6 +113,9 @@ internal static class LanDiscoverySockets
 
     public static void TrySend(UdpClient socket, byte[] data, IPEndPoint target)
     {
+        if (socket.Client == null)
+            return;
+
         try
         {
             socket.Send(data, data.Length, target);
