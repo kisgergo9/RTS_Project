@@ -158,6 +158,55 @@ public sealed class LanDiscoveryTests
         }
     }
 
+    [Test]
+    public void CreateDiscoveryInfo_ReflectsLobbyState()
+    {
+        LobbyState lobby = new LobbyState(
+            new WorldSizingRules(WorldGenerationTestConfigs.Default()),
+            LobbyState.GetDefaultPlayerName(LobbyState.HostPlayerId));
+        lobby.SetPlayerCount(3);
+        lobby.TryOccupyFreeSlot(out _);
+
+        LanLobbyInfo info = LobbyNetwork.CreateDiscoveryInfo(lobby, 99, 7777);
+
+        Assert.AreEqual(99, info.SessionId);
+        Assert.AreEqual("Játékos 1", info.HostName);
+        Assert.AreEqual(7777, info.Port);
+        Assert.AreEqual(2, info.OccupiedSlots);
+        Assert.AreEqual(3, info.SlotCount);
+        Assert.IsFalse(info.IsFull);
+    }
+
+    [Test]
+    public void HostLobby_StartsDiscoveryWhileAttached()
+    {
+        if (!LanDiscoveryResponder.TryStart(() => Info("probe"), out LanDiscoveryResponder probe, out _))
+            Assert.Ignore("A felderítés portja foglalt (fut egy játék?), a teszt kimarad.");
+
+        probe.Dispose();
+
+        UnityEngine.GameObject go = new UnityEngine.GameObject("LobbyNetworkTest");
+
+        try
+        {
+            LobbyNetwork network = go.AddComponent<LobbyNetwork>();
+            LobbyState lobby = new LobbyState(
+                new WorldSizingRules(WorldGenerationTestConfigs.Default()),
+                LobbyState.GetDefaultPlayerName(LobbyState.HostPlayerId));
+
+            network.AttachHostLobby(lobby);
+            Assert.IsFalse(LanDiscoveryResponder.TryStart(() => Info("x"), out _, out _), "A lobby megnyitása után a felderítésnek futnia kell.");
+
+            network.DetachHostLobby(lobby);
+            Assert.IsTrue(LanDiscoveryResponder.TryStart(() => Info("x"), out LanDiscoveryResponder after, out string error), error);
+            after.Dispose();
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(go);
+        }
+    }
+
     private static LanLobbyInfo Info(string name)
     {
         return new LanLobbyInfo(1, name, 7777, 1, 2);

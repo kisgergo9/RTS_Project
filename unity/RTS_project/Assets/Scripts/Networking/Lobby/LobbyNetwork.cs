@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
 using UnityEngine;
 
 // A lobby hálózati kezelése.
@@ -24,6 +25,8 @@ public sealed class LobbyNetwork : MonoBehaviour
 
     private NetworkManager _manager;
     private LobbyState _hostLobby;
+    private LanDiscoveryResponder _discovery;
+    private int _discoverySessionId;
 
     // A kliensen a legutóbb kapott pillanatkép (a hoston null).
     public LobbySnapshot LatestSnapshot { get; private set; }
@@ -100,6 +103,7 @@ public sealed class LobbyNetwork : MonoBehaviour
         _hostLobby = lobby;
         _hostLobby.Changed += BroadcastState;
         BroadcastState();
+        StartDiscovery();
     }
 
     public void DetachHostLobby(LobbyState lobby)
@@ -107,8 +111,52 @@ public sealed class LobbyNetwork : MonoBehaviour
         if (lobby == null || lobby != _hostLobby)
             return;
 
+        StopDiscovery();
         _hostLobby.Changed -= BroadcastState;
         _hostLobby = null;
+    }
+
+    // A felderítő válasz a lobby aktuális állapotából.
+    public static LanLobbyInfo CreateDiscoveryInfo(LobbyState lobby, int sessionId, ushort port)
+    {
+        if (lobby == null)
+            throw new ArgumentNullException(nameof(lobby));
+
+        string hostName = lobby.Slots.Count > 0 ? lobby.Slots[0].PlayerName : null;
+        return new LanLobbyInfo(sessionId, hostName, port, lobby.OccupiedSlotCount, lobby.PlayerCount);
+    }
+
+    private void Update()
+    {
+        _discovery?.Poll();
+    }
+
+    private void OnDestroy()
+    {
+        StopDiscovery();
+    }
+
+    private void StartDiscovery()
+    {
+        StopDiscovery();
+
+        _discoverySessionId = new System.Random().Next();
+
+        if (!LanDiscoveryResponder.TryStart(GetDiscoveryInfo, out _discovery, out string error))
+            Debug.LogWarning(error, this);
+    }
+
+    private void StopDiscovery()
+    {
+        _discovery?.Dispose();
+        _discovery = null;
+    }
+
+    private LanLobbyInfo GetDiscoveryInfo()
+    {
+        UnityTransport transport = _manager != null ? _manager.GetComponent<UnityTransport>() : null;
+        ushort port = transport != null ? transport.ConnectionData.Port : NetworkSession.DefaultPort;
+        return CreateDiscoveryInfo(_hostLobby, _discoverySessionId, port);
     }
 
     // A hoston: a mérkőzés indítása.
