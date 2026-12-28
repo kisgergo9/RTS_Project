@@ -5,11 +5,11 @@ CÉL ÉS SZEREP
 
 	Az architektúra host-authoritative: a lobby állapotát és a világot egyedül a host határozza meg, a kliensek csak megjelenítik. A hálózati réteg nem tartalmaz saját játékszabályt: a beállítások érvényességét a WorldSizingRules, a világot a WorldGenerator adja.
 
-	Hálózat: Netcode for GameObjects 2.4 + Unity Transport, közvetlen IP-cím alapú csatlakozás (alapértelmezett port: 7777). Automatikus LAN-felderítés még nincs.
+	Hálózat: Netcode for GameObjects 2.4 + Unity Transport, közvetlen IP-cím alapú csatlakozás (alapértelmezett port: 7777). A Join képernyő a helyi hálózaton nyitott lobbykat automatikusan megtalálja (LAN-felderítés, 47777-es UDP port).
 
 A FOLYAMAT
 	1. Főmenü → Host: a MatchLobby jelenet nyílik meg. A lobby elindítja a hálózati hostot, és kiírja a gép helyi IP-címét.
-	2. Főmenü → Join: a MatchJoin jelenet nyílik meg. A játékos megadja a host címét (pl. 192.168.0.12 vagy 192.168.0.12:7777), és csatlakozik.
+	2. Főmenü → Join: a MatchJoin jelenet nyílik meg. A játékos a talált lobbyk közül választ, vagy megadja a host címét (pl. 192.168.0.12 vagy 192.168.0.12:7777), és csatlakozik.
 	3. A host elfogadja a csatlakozást, ha van nyitott lobby és szabad hely; a kliens az első szabad helyet kapja („Játékos N”). A kliens automatikusan a host jelenetét, a lobbyt tölti be.
 	4. A host minden változáskor (játékosszám, világméret, sárga bázisok, csatlakozás, kilépés) elküldi a lobby pillanatképét minden kliensnek.
 	5. Indítás (csak a hoston, ha minden hely foglalt): a host új, véletlen seeddel legenerálja a világot, minden kliensnek elküldi az indítóüzenetet (a saját játékosazonosítójával és a kész világgal), lezárja a lobbyt, és a kliensekkel együtt betölti a Match jelenetet.
@@ -41,6 +41,9 @@ AZ OSZTÁLYOK
 	MatchStarter (Scripts/Application/Match):
 		A Match jelenet indítója. A GameBootstrappert tartalmazó World GameObject a jelenetben inaktívan van mentve. A MatchStarter megvárja a MatchSetup.Current-et (legfeljebb 10 másodpercig), átadja a világot a WorldGenerationSetup-nak (UsePresetLayout), a játékosokat és a helyi játékost a GameBootstrappernek (ConfigureMatch), majd bekapcsolja a World GameObjectet. Végül a kamerát a helyi játékos kezdőbázisára állítja. A kliensen kapcsolatvesztéskor visszatér a csatlakozási képernyőre.
 
+	LanDiscoveryMessage, LanDiscoveryResponder, LanDiscoveryBrowser (Scripts/Networking/Lobby):
+		LAN-felderítés UDP broadcasttal. A kliens 1,5 másodpercenként kérdez, a host a lobby nyitva tartása alatt válaszol a nevével, a foglalt/összes hellyel és a portjával; 4,5 másodperc csend után a lobby kikerül a listából. Foglalt port esetén nincs felderítés, a kézi IP-cím ugyanúgy működik.
+
 	MatchLobbyController, MatchJoinController (Scripts/Presentation/UI):
 		A lobby és a csatlakozási képernyő felülete. A lobby a hoston szerkeszthető, a kliensen csak megjelenít (a csúszkák nem mozdíthatók, az „1 játékos teszt” és az Indítás gomb rejtett). A csatlakozási képernyő „cím” vagy „cím:port” alakú bemenetet fogad el.
 
@@ -60,15 +63,16 @@ JELENETEK
 KIPRÓBÁLÁS EGY GÉPEN
 	1. Windows build (File → Build Profiles → Windows → Build), például a projektmappán belüli Builds mappába (a .gitignore kizárja).
 	2. Az editorban: MainMenu → Play → Host.
-	3. A buildelt játékban: Join → 127.0.0.1 → Csatlakozás.
+	3. A buildelt játékban: Join → a listában megjelenő lobby (vagy 127.0.0.1 → Csatlakozás).
 	4. Az editorban: Indítás.
-	Két gépen ugyanez, csak a Join képernyőn a lobbyban kiírt IP-címet kell megadni (a Windows tűzfal első alkalommal rákérdezhet).
+	Két gépen ugyanez, csak a Join képernyőn a lobbyban kiírt IP-címet kell megadni (a Windows tűzfal első alkalommal rákérdezhet: magánhálózaton engedélyezni kell).
 
 TESZTEK
 	Assets/Tests/EditMode/Editor/Match:
 	- LobbyStateTests: kezdőállapot, játékosszám, világméret és sárga bázisok korlátai, ajánlott értékek, helyfoglalás és -felszabadítás, generálási kérés.
 	- LobbySnapshotTests: pillanatkép, hálózati oda-vissza alakítás, hibás üzenet elutasítása, a helylista szövege, a kapcsolatbontás okának fordítása, a cím feldolgozása.
 	- MatchSetupTests: mérkőzésadat a lobbyból, ellenőrzések, indítóüzenet oda-vissza, a védőcsapatok újraszámolása, a kapott világ használata, a Match jelenet beállítása.
+	- LanDiscoveryTests: üzenetformátum, hibás csomagok, valódi helyi UDP oda-vissza, a host lobbyjához kötött indítás és leállítás.
 	Assets/Tests/EditMode/Editor/UI: MainMenuTests, MatchLobbyTests (a jelenetek és a Build Settings).
 	A hálózati működést két példánnyal (editor + Windows build, 127.0.0.1) próbáltuk ki: csatlakozás, a beállítások szinkronizálása, kilépés és újracsatlakozás, teli lobby, a host kilépése, a mérkőzés indítása (mindkét oldalon azonos világ, helyes zászlószínek).
 
